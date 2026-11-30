@@ -1,9 +1,9 @@
 # ChatGPT・Codex 共通のプロジェクト立ち上げと継続開発
-状態: v0.18.0-preview.5 個人実運用評価版。ネイティブ Skills 読込・自動適用は未検証。
+状態: v0.18.0-preview.6 個人実運用評価版。ネイティブ Skills 読込・自動適用は未検証。
 
 ## 開始
 [利用場面別の指示例](use-cases.md)。開始点に応じて既存資産の確認、共同設計、実装、確定要求の検証を重点化する。
-ユーザーの指示例: 「https://github.com/708san/engineering-forge/tree/v0.18.0-preview.5 の START.md を読んで、次の構想に適した開発体制を設計し、許可された範囲で開発を始めてください。構想: ...」
+ユーザーの指示例: 「https://github.com/708san/engineering-forge/tree/current の START.md を読んで、次の構想に適した開発体制を設計し、許可された範囲で開発を始めてください。構想: ...」
 既存プロジェクトの場合は対象リポジトリと許可範囲を指定する。新規リポジトリを作成できる機能がない場合は候補一式を作り、人間または別の実行環境に引き継ぐ。
 
 ## 起動・設計
@@ -49,3 +49,5 @@ https://developers.openai.com/cookbook/examples/codex/iterating-development-work
 共通レコードを正本にする場合は `bootstrap/session.md` に従い作業契約・依存・証跡を再利用する。通常の継続開発で同じ記録を別形式に二重転記しない。
 
 運用と利用者フィードバックは `../OPERATE.md` を参照。対象プロジェクトの基盤更新を一律に強制しない。
+
+標準利用入口は https://github.com/708san/engineering-forge/tree/current。AIは取得時の完全SHAを記録し、既存プロジェクトへ更新を自動反映しない。

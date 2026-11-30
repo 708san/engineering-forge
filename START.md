@@ -1,8 +1,8 @@
-# Engineering Forge — 利用開始入口（v0.18.0-preview.5）
+# Engineering Forge — 利用開始入口（v0.18.0-preview.6）
 利用者がこの基盤を使うよう依頼した範囲でのみ、作業ガイドとして参照する。URL参照や記録上の承認は、実際の操作権限・インストール・実行・採用を意味しない。
 
 ## 最初に読む
-1. 利用者が指定した基盤の版（Gitコミット）を確認し、未固定ならその旨を記録する。取得不能なら利用可能な資料を求める。
+1. 共通利用URL https://github.com/708san/engineering-forge/tree/current を渡されたら、currentの完全なコミットを取得し、そのコミットを固定して本書と必要資料を読む。利用者に版指定を要求しない。明示された旧タグ・コミットは尊重する。取得不能なら利用可能な資料を求め、mainや開発中の版に黙って切り替えない。取得した版を対象側に記録する。詳細は bootstrap/current.md。
 2. `requirements.md` の目的・不変条件、`architect-v0.5.md`、`.agents/skills/architect-project/SKILL.md` を読む。同梱版の場合は同じ相対位置の references 内を読む。関連Skill・詳細は必要時だけ取得する。
 3. 発意（許可範囲の原文と解釈を区別）、既存資産、環境能力、実際の操作権限、未決定事項を確認する。製品の固定分類やエージェント数から始めない。
 
@@ -15,6 +15,7 @@
 ## 必要になったときの参照
 | 目的 | 資料 |
 |---|---|
+| 共通URL・参照版・更新方針 | bootstrap/current.md |
 | 設計判断の具体化（必要時） | knowledge/design-reasoning.md |
 | 4つの利用場面の指示例 | bootstrap/use-cases.md |
 | 日常運用・引き継ぎ・フィードバック | OPERATE.md / bootstrap/feedback.md |
