@@ -2,11 +2,18 @@
 
 AIがプロダクト固有の開発体制を設計・生成・改善する開発基盤。従来の設計名は Development Harness。
 
-**状態: v0.18.0-preview.6（ChatGPT・Codex向け個人実運用評価版。安定版ではない）。**
+**状態: v0.18.0-preview.7（ChatGPT・Codex向け個人実運用評価版。安定版ではない）。**
 
-[4場面の使い方](bootstrap/use-cases.md) ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
+**[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
 ## 利用開始
+
+```text
+以下の開発基盤を利用して、開発を進めてください。
+https://github.com/708san/engineering-forge/tree/current
+開発したい内容：
+```
+
 **通常はURLと構想だけでよい。補助コマンドや共通レコードの採用は任意。** 通常は [共通利用URL](https://github.com/708san/engineering-forge/tree/current) を渡すだけでよい。AIが取得したcurrentの完全コミットを記録する。mainは独立レビュー前のため未統合。
 
 [初めて使う（ChatGPT・Codex共通）](bootstrap/quickstart.md) ｜ [実機試験手順](evaluation/first-use.md)

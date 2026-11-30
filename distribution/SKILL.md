@@ -24,6 +24,6 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 重要な設計判断が抽象的になった場合は references/knowledge/design-reasoning.md を必要時参照し、固有の現象・成果・方法・検証を結び付ける。公開校正例は参考であり、テンプレートではない。
 
 日常の開発とフィードバックは references/OPERATE.md および references/bootstrap/feedback.md。対象にこの基盤の全資料をコピーする必要はない。
-利用者の開始状況に応じた指示例は references/bootstrap/use-cases.md。固定分類として適用しない。
+利用者の開始状況に応じた指示例は references/USAGE.md。固定分類として適用しない。
 
 標準利用入口は current。取得した完全コミットで資料を固定し、利用者に版指定を要求しない。配布版ではSOURCE.jsonの出所を確認し、実際の署名/実行認証と混同しない。更新方針は references/bootstrap/current.md。

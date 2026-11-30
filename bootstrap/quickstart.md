@@ -1,5 +1,5 @@
-# 初めて使う（v0.18.0-preview.6）
-[4つの利用場面別の具体的な指示例](use-cases.md) を参照。
+# 初めて使う（v0.18.0-preview.7）
+[利用マニュアル・4つの利用場面別の具体的な指示例](../USAGE.md) を参照。
 ## ChatGPTでもCodexでも同じ
 人間が入力するのは基本的に構想・希望・許可範囲だけ。例えば:
 > https://github.com/708san/engineering-forge/tree/current の START.md を読み、私と共同で以下のプロダクトの要件・開発体制を設計し、合意済みの範囲で開発を開始してください。構想: ...

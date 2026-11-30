@@ -1,4 +1,4 @@
-# Engineering Forge — 利用開始入口（v0.18.0-preview.6）
+# Engineering Forge — 利用開始入口（v0.18.0-preview.7）
 利用者がこの基盤を使うよう依頼した範囲でのみ、作業ガイドとして参照する。URL参照や記録上の承認は、実際の操作権限・インストール・実行・採用を意味しない。
 
 ## 最初に読む
@@ -17,7 +17,7 @@
 |---|---|
 | 共通URL・参照版・更新方針 | bootstrap/current.md |
 | 設計判断の具体化（必要時） | knowledge/design-reasoning.md |
-| 4つの利用場面の指示例 | bootstrap/use-cases.md |
+| 利用者向けマニュアル・4つの利用場面 | USAGE.md |
 | 日常運用・引き継ぎ・フィードバック | OPERATE.md / bootstrap/feedback.md |
 | 利用者向け開始手順・環境確認 | bootstrap/quickstart.md |
 | 導入差分・安全な統合候補 | bootstrap/integration.md |
