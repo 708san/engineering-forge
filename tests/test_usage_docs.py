@@ -27,3 +27,14 @@ class UsageDocsTests(unittest.TestCase):
         for target in re.findall(r'\]\(([^)]+)\)', doc):
             if not target.startswith(('https://','http://','#')):
                 self.assertTrue((ROOT/target).is_file(), target)
+
+    def test_short_prompt_and_existing_project_resume(self):
+        url = 'https://github.com/708san/engineering-forge/tree/current'
+        doc = (ROOT/'USAGE.md').read_text(encoding='utf-8')
+        first = re.findall(r'```text\n(.*?)\n```', doc, re.S)[0]
+        self.assertIn(url, first)
+        self.assertLessEqual(len(first.splitlines()), 4)
+        start = (ROOT/'START.md').read_text(encoding='utf-8')
+        self.assertIn('基盤を無断更新しない', start)
+        self.assertIn('対象側の入口・現行正本', start)
+        self.assertIn('evaluation/calibration-allocation-observation.md', REFERENCES)
