@@ -21,3 +21,6 @@ description: 技術環境、GitHub、データ管理、品質条件、配布・�
 
 ## 完成仕様対応: 実利用と継続改善
 `../../../bootstrap/engineering-cycle.md` と `../../../knowledge/engineering-practice.md` に従い、アーキテクチャ・環境・変更管理・ビルド/検査/配布・復元・責任を一体設計する。Gitなしも含む。必要な設定・コード・テストを許可範囲で実構築・検証し、候補と実適用を区別する。自動本番公開は配布可能性とは別。
+
+## 実運用前強化: 判断と実測
+`../../../knowledge/git-strategy.md` と `../../../knowledge/integrated-strategy.md` を必要時参照。作業ツリー・HEAD・公開トリガー・実権限を観測。人間変更を保存し、PR要否は必要成果から決め、統合結果を検査。復元はデータや外部副作用も考慮。

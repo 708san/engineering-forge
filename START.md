@@ -36,3 +36,5 @@
 | 正式受入・実機試験 | evaluation/acceptance-index.md / evaluation/first-use.md |
 
 すべての補助ツール・文書・役割を使う必要はない。自己適用計画と公開例は他案件の規範ではない。中核設計は環境非依存。現行の重点試用対象はChatGPT・Codex。他環境の対応認証は未実施。正式受入前の先行試用版。実効的権限強制、独立評価、ホスト実機の読み込みを成功と仮定しない。
+
+重要な技術・方法・変更統合の判断には必要時 `knowledge/engineering-depth.md`、`knowledge/git-strategy.md`、`knowledge/integrated-strategy.md` を参照する。短い利用入口は維持し、既存案件の無断更新や資料一式のコピーをしない。
