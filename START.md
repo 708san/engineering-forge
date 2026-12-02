@@ -1,4 +1,4 @@
-# Engineering Forge — 利用開始入口（v0.18.0-preview.10）
+# Engineering Forge — 利用開始入口（v0.18.0-preview.11）
 利用者がこの基盤を使うよう依頼した範囲でのみ、作業ガイドとして参照する。URL参照や記録上の承認は、実際の操作権限・インストール・実行・採用を意味しない。
 
 ## 短い依頼から始める
@@ -25,6 +25,10 @@
 | 能力に基づく永続化・継続開発 | bootstrap/continuity.md |
 | 共通URL・参照版・更新方針 | bootstrap/current.md |
 | 設計判断の具体化（必要時） | knowledge/design-reasoning.md |
+| 工学18領域・方法論（必要時） | knowledge/engineering-depth.md |
+| Git・並行変更・非Git統合（必要時） | knowledge/git-strategy.md |
+| 技術・組織・品質の相互作用（必要時） | knowledge/integrated-strategy.md |
+| 配布・移行・分野固有評価（必要時） | knowledge/release-and-evaluation.md |
 | 利用者向けマニュアル・4つの利用場面 | USAGE.md |
 | 日常運用・引き継ぎ・フィードバック | OPERATE.md / bootstrap/feedback.md |
 | 利用者向け開始手順・環境確認 | bootstrap/quickstart.md |
@@ -37,6 +41,3 @@
 
 すべての補助ツール・文書・役割を使う必要はない。自己適用計画と公開例は他案件の規範ではない。中核設計は環境非依存。現行の重点試用対象はChatGPT・Codex。他環境の対応認証は未実施。正式受入前の先行試用版。実効的権限強制、独立評価、ホスト実機の読み込みを成功と仮定しない。
 
-重要な技術・方法・変更統合の判断には必要時 `knowledge/engineering-depth.md`、`knowledge/git-strategy.md`、`knowledge/integrated-strategy.md` を参照する。短い利用入口は維持し、既存案件の無断更新や資料一式のコピーをしない。
-
-配布・移行・分野固有の評価が重要な場合は `knowledge/release-and-evaluation.md` を必要時参照。

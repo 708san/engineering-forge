@@ -2,7 +2,7 @@
 
 利用者の意向・開発スタイル・プロダクト・実能力から固有の開発体制を設計・構築し、実際のソフトウェア開発で利用・検証・改善する開発基盤。従来の設計名は Development Harness。
 
-**状態: v0.18.0-preview.10（環境非依存の個人実運用評価版。重点試用環境はChatGPT・Codex。安定版ではない）。**
+**状態: v0.18.0-preview.11（環境非依存の個人実運用評価版。重点試用環境はChatGPT・Codex。安定版ではない）。**
 
 **[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
@@ -98,3 +98,6 @@ https://github.com/708san/engineering-forge/tree/current
 
 ## 実運用校正の追加
 [一括予約の公開校正 CAL-03](evaluation/calibration-allocation-observation.md)：正常テストだけでは検出できない目的逸脱、独立ディレクトリでの実行、復元を検査。独立AIの比較評価ではない。
+
+## 実運用前強化
+[工学的判断](knowledge/engineering-depth.md)、[Git・変更戦略](knowledge/git-strategy.md)、[統合開発戦略](knowledge/integrated-strategy.md)、[配布・分野固有評価](knowledge/release-and-evaluation.md) を必要時に利用。 [実運用の範囲と検証記録](evaluation/operational-readiness.md) を参照。独立評価は未完。

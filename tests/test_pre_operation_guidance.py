@@ -20,7 +20,7 @@ class PreOperationGuidanceTests(unittest.TestCase):
         self.assertEqual(len(skills), 8)
         for skill in skills:
             path = ROOT / skill
-            refs = re.findall(r"\x60(\.\./\.\./\.\./knowledge/(?:engineering-depth|git-strategy|integrated-strategy)\.md)\x60",
+            refs = re.findall(r"\x60(\.\./\.\./\.\./knowledge/(?:engineering-depth|git-strategy|integrated-strategy|release-and-evaluation)\.md)\x60",
                               path.read_text(encoding="utf-8"))
             self.assertTrue(refs, skill)
             for ref in refs:
@@ -34,4 +34,12 @@ class PreOperationGuidanceTests(unittest.TestCase):
         self.assertEqual([i for i, _ in rows], [f"U{i:02d}" for i in range(1, 19)])
         for _, path in rows:
             self.assertTrue((ROOT / path.strip()).is_file(), path)
-        self.assertIn("未観測", text)
+        self.assertIn("正式受入の状態は変更しない", text)
+
+    def test_operational_scope_and_evidence_packaged(self):
+        for path in ('evaluation/pre-operation-coverage.md', 'evaluation/domain-calibration.md', 'evaluation/operational-readiness.md'):
+            self.assertIn(path, REFERENCES)
+            self.assertTrue((ROOT / path).is_file())
+        text = (ROOT / 'evaluation/operational-readiness.md').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r'^\| (G\d) \|', text, re.M), [f'G{i}' for i in range(1, 8)])
+        self.assertIn('独立審査ではない', text)
