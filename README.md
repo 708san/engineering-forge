@@ -2,7 +2,7 @@
 
 AIがプロダクト固有の開発体制を設計・生成・改善する開発基盤。従来の設計名は Development Harness。
 
-**状態: v0.18.0-preview.7（ChatGPT・Codex向け個人実運用評価版。安定版ではない）。**
+**状態: v0.18.0-preview.8（ChatGPT・Codex向け個人実運用評価版。安定版ではない）。**
 
 **[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
@@ -14,7 +14,7 @@ https://github.com/708san/engineering-forge/tree/current
 開発したい内容：
 ```
 
-**通常はURLと構想だけでよい。補助コマンドや共通レコードの採用は任意。** 通常は [共通利用URL](https://github.com/708san/engineering-forge/tree/current) を渡すだけでよい。AIが取得したcurrentの完全コミットを記録する。mainは独立レビュー前のため未統合。
+**通常はURLと構想だけでよい。補助コマンドや共通レコードの採用は任意。** Gitや特定AIの保存機能は必須でない。実際の能力から保存・再開方法を設計する。 通常は [共通利用URL](https://github.com/708san/engineering-forge/tree/current) を渡すだけでよい。AIが取得したcurrentの完全コミットを記録する。mainは独立レビュー前のため未統合。
 
 [初めて使う（ChatGPT・Codex共通）](bootstrap/quickstart.md) ｜ [実機試験手順](evaluation/first-use.md)
 
@@ -91,3 +91,5 @@ Python 3.11以上の環境で、仮想環境内に依存を導入する。
 ## 共通利用URL（推奨）
 https://github.com/708san/engineering-forge/tree/current
 利用者はバージョン指定不要。currentの更新条件と版の記録は [bootstrap/current.md](bootstrap/current.md) を参照。mainは独立レビュー前のため利用入口ではない。
+
+[環境非依存の永続化・継続開発](bootstrap/continuity.md)。重点試用対象はChatGPT・Codex。他環境の対応・ネイティブ起動は未検証。品質に必要な検証を省略して完成扱いしない。
