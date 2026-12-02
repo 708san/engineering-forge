@@ -24,7 +24,7 @@
 - methods: カタログに依存しないローカルID、目的・適用範囲、由来、前提・作業・成果物、成果との関係、検証方法、失敗時対応、採用理由。新規性は採用条件ではない。
 - roles / collaborations / artifacts: 任意の役割、成果物の表現形式、作業間の接続を記述。実行時の作業契約・権限・アダプター設定は別の既存契約で定義する。
 - holds: 未解決の成果やリスク、止める範囲、継続可能な作業。承認待ちもここで記録。
-- governance: 開発意図の保護、GitHub方針、権限・品質条件・予算、引継ぎ。自由記述は実際の許可を付与しない。
+- governance: 開発意図の保護、環境に適した変更管理方針、権限・品質条件・予算、引継ぎ。自由記述は実際の許可を付与しない。
 
 ## 5. データ形式の開放性
 29既知種別は互換性維持用。拡張種別は `x.<namespace>.<kind>`、バージョン、登録済みローカルスキーマを持つ。例: `x.material.response-map`。共通ID・来歴・権限・状態・関係・機密性を保持する。拡張ペイロードはデータのみ（実行コードではない）。スキーマは閉じた参照解決範囲で検証し、外部ネットワーク取得・任意コード実行は許可しない。登録は型IDと版に対し一意、内容のハッシュを固定し、型IDとレコードの参照を一致させる。未登録・未知版は不透明なまま保持して未検証とし、自動編集・完了判定・実行に使わない。拡張内の権限・承認・合格らしき値に基盤の権限を付与しない。拡張から既知の受入条件や証跡を参照する場合は正式なレコードで関係を管理する。拡張版移行は別途変換・復元・検証を必要とする。コアスキーマの変更が必要なケースは別の基盤改訂として扱う。
@@ -38,3 +38,6 @@
 - Harmsen, Situational Method Engineering (1997), https://research.utwente.nl/en/publications/situational-method-engineering/ — 状況別方法構築。既存断片の組合せに限定しないのは本基盤独自の拡張。
 - Anthropic, Building effective AI agents, https://www.anthropic.com/engineering/building-effective-agents — 最小構成、動的委任、評価ループ。
 - OpenAI, Harness engineering, https://openai.com/index/harness-engineering/ — リポジトリ知識、検証可能な制約。万能性の保証ではない。
+
+## 完成仕様に向けた運用補足
+`bootstrap/context-discovery.md` と `bootstrap/engineering-cycle.md` に従い、利用者の開発スタイル・委任・能力を観測し、暫定体制を要件定義に使いながら発展させる。開発組織、技術構成、版管理、配布、品質、情報の相互作用を評価する。既存のgovernance.github_policyキーは互換性のため保持し、Gitを利用しない場合は適用外の理由と実際の変更管理方針を記述できる。固定分類・新規スキーマを強制しない。
