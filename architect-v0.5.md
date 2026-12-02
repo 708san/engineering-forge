@@ -23,3 +23,12 @@ v0.4の設計検査は候補自身のmandatory成果しか参照しない。そ�
 - Anthropic Demystifying evals for AI agents https://www.anthropic.com/research/demystifying-evals-for-ai-agents — 成果状態、過程、評価者の区別。
 - ADAS https://arxiv.org/abs/2408.08435 ; AFlow https://arxiv.org/abs/2410.10762 — 生成的な構造探索。本基盤での効果は未検証。
 - Kapoor et al. AI Agents That Matter https://arxiv.org/abs/2407.01502 — 費用・精度と未使用評価集合。
+
+## 実践的な判断資料（preview.3）
+設計・調査・品質の具体化には `knowledge/design-reasoning.md` を任意参照する。公開校正 `evaluation/design-worked-example.md` は判断の例であり、固定された技術や組織を再利用する義務はない。
+
+## 能力に基づく永続化（preview.8）
+`bootstrap/continuity.md` に従い、成果・専門性・品質を維持する保存・参照・更新・再開方法を設計する。環境名、Git、特定サービスの保存機能は必須条件にしない。現行正本と権限を保持し、利用できない能力は代替または限定保留。短い入口と必要な専門資料を分離できるが、固定形式・文書数を要求しない。R08/R29等の環境別能力は当該環境を選ぶ場合に維持し、他環境に強制しない。
+
+## 完成仕様対応
+`bootstrap/context-discovery.md` と `bootstrap/engineering-cycle.md` を起動時に参照。利用者の発意・スタイル・委任・環境を調査し、必要な質問と安全な自律判断を選ぶ。暫定体制を要件定義に利用し、方法・専門能力・組織・技術・変更管理・デプロイ・品質を一体として設計・構築する。対象側で実利用・継続検証・AI起点の改善・引継ぎが可能になるようにする。スキーマの既存github_policyキーは互換性のため保持し、Git非利用時は適用外の理由と代替の変更管理を記述する。
