@@ -1,8 +1,8 @@
 # Engineering Forge
 
-AIがプロダクト固有の開発体制を設計・生成・改善する開発基盤。従来の設計名は Development Harness。
+利用者の意向・開発スタイル・プロダクト・実能力から固有の開発体制を設計・構築し、実際のソフトウェア開発で利用・検証・改善する開発基盤。従来の設計名は Development Harness。
 
-**状態: v0.18.0-preview.8（ChatGPT・Codex向け個人実運用評価版。安定版ではない）。**
+**状態: v0.18.0-preview.9（環境非依存の個人実運用評価版。重点試用環境はChatGPT・Codex。安定版ではない）。**
 
 **[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
@@ -30,7 +30,7 @@ https://github.com/708san/engineering-forge/tree/current
 候補ファイルと対象の内容を比較し、add / unchanged / conflict を JSON で標準出力する。終了コードは 0=競合なし、2=競合あり、1=検査不能。対象へ書き込まない。未指定の対象ファイルは削除しない。ローカルの信頼できる静止した作業領域を想定し、同時編集や敵対的なファイルシステムに対する保証はない。適用・承認・内容の安全性・意味的妥当性を証明しない。
 
 ## 設計資産
-- requirements.md: 48要求の現行草案（v0.4の表記を維持）
+- requirements.md: 12上位要求・48詳細要求・10不変条件の改訂仕様
 - detail.md / generative-architecture.md / architect-v0.5.md: 詳細設計
 - .agents/skills/: 初期の8能力
 - bootstrap/contract.md: 導入契約
@@ -38,7 +38,7 @@ https://github.com/708san/engineering-forge/tree/current
 
 この初期登録は v0.6 の主要文書と Skills を移行したもの。共通レコードスキーマと一部fixtureはv0.13で復元済み。旧版履歴・設計試験一式などは未移行。正式な仕様ベースラインとしての承認、独立監査、Codex 実機の Skills 読み込み、自動生成・適用の実証は未完了。公開リポジトリに秘密情報や私的な会話原文を含めない。ライセンス未決定。
 
-## ChatGPT・Codexからの利用
+## 任意の利用環境からの利用（ChatGPT・Codexの例を含む）
 [共通の立ち上げ・継続開発手順](bootstrap/portable-project.md) を参照。AIが候補を生成する方式で、固定分類のジェネレーターや自動適用エンジンではない。
 
 ## 候補の構造検証（任意）
@@ -93,3 +93,5 @@ https://github.com/708san/engineering-forge/tree/current
 利用者はバージョン指定不要。currentの更新条件と版の記録は [bootstrap/current.md](bootstrap/current.md) を参照。mainは独立レビュー前のため利用入口ではない。
 
 [環境非依存の永続化・継続開発](bootstrap/continuity.md)。重点試用対象はChatGPT・Codex。他環境の対応・ネイティブ起動は未検証。品質に必要な検証を省略して完成扱いしない。
+
+[利用者・環境の理解](bootstrap/context-discovery.md) ｜ [開発体制の実構築・継続品質・改善](bootstrap/engineering-cycle.md) ｜ [工学的判断の参考資料](knowledge/engineering-practice.md)

@@ -29,3 +29,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 標準利用入口は current。取得した完全コミットで資料を固定し、利用者に版指定を要求しない。配布版ではSOURCE.jsonの出所を確認し、実際の署名/実行認証と混同しない。更新方針は references/bootstrap/current.md。
 
 環境名やGitを前提とせず、references/bootstrap/continuity.md に従って実際の能力から品質を維持できる保存・更新・再開方法を選ぶ。保存不能時は手動登録できる資産と最小操作を示し、別セッションでの利用を未検証と区別する。
+
+完成仕様対応: references/bootstrap/context-discovery.md と references/bootstrap/engineering-cycle.md を読み、利用者の開発スタイル・実能力の調査、暫定体制を利用した要件定義、統合戦略の実構築、継続品質保証・AI起点の改善、任意段階の引継ぎを行う。必要時 references/knowledge/engineering-practice.md を参照。特定環境を必須にせず、適用・実利用・検証を区別する。

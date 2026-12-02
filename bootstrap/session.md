@@ -25,3 +25,6 @@
 作業の受入条件と直接紐付く規範的レコード（Intent/Goal/Principle/Requirement/Constraint/Policy）はactiveかつ現在のBaseline.compositionに固定されている必要がある。完了の記録判定には関連するactiveなTest・Environmentも基準に固定する。テスト手順だけを書き換えて以前の証跡を有効扱いしない。まだ試験がない提案タスクは受入条件が固定済みなら設計・実装候補になり得る。固定集合の網羅性や意味は別途レビューする。
 
 v0.17: 明示的にrejectedと記録された基準・担当Role・Task・直接参照する規範的レコード・受入条件を作業候補にしない。rejectedのTest/Environment/Evidenceを合格の根拠にしない。記録上のproposed/delegated/human_approvedを実際の作業許可と同一視しない。再提案・正式な訂正は別途レビューする。
+
+## 完成仕様対応
+共通レコードを使わない場合も `engineering-cycle.md` の継続品質保証・改善契約を対象の開発体制に具体化する。関連する専門知識・方法を取得し、目的/仕様適合を検証する。AIが発見した明確なミスは委任内で修正・検証し、保護変更・重大な判断のみ協議。証跡・正本・残課題の更新と実際の利用を区別して観測する。
