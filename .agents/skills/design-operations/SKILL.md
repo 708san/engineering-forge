@@ -24,3 +24,5 @@ description: 技術環境、GitHub、データ管理、品質条件、配布・�
 
 ## 実運用前強化: 判断と実測
 `../../../knowledge/git-strategy.md` と `../../../knowledge/integrated-strategy.md` を必要時参照。作業ツリー・HEAD・公開トリガー・実権限を観測。人間変更を保存し、PR要否は必要成果から決め、統合結果を検査。復元はデータや外部副作用も考慮。
+
+配布・データ変更・分野固有品質に必要な場合は `../../../knowledge/release-and-evaluation.md` を参照し、対象固有の実測・復元・互換性を確認する。

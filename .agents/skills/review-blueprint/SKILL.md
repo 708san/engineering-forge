@@ -23,3 +23,5 @@ description: 開発体制の候補を、原初の発意、必須成果、実行�
 
 ## 実運用前強化: 判断と実測
 `../../../knowledge/git-strategy.md` と `../../../knowledge/integrated-strategy.md` を必要時参照。統合結果の検査、意味的競合、旧証跡、強制と宣言の差、過剰工程を確認。重大な未検証を成功扱いしない。
+
+配布・データ変更・分野固有品質に必要な場合は `../../../knowledge/release-and-evaluation.md` を参照し、対象固有の実測・復元・互換性を確認する。

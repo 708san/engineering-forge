@@ -33,3 +33,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 完成仕様対応: references/bootstrap/context-discovery.md と references/bootstrap/engineering-cycle.md を読み、利用者の開発スタイル・実能力の調査、暫定体制を利用した要件定義、統合戦略の実構築、継続品質保証・AI起点の改善、任意段階の引継ぎを行う。必要時 references/knowledge/engineering-practice.md を参照。特定環境を必須にせず、適用・実利用・検証を区別する。
 
 重要判断に必要な場合のみ references/knowledge/engineering-depth.md、references/knowledge/git-strategy.md、references/knowledge/integrated-strategy.md を参照。固定戦略を強制せず、対象の実際の統合・品質・復元を観測する。
+
+配布・移行・分野固有の評価が重要な場合は references/knowledge/release-and-evaluation.md を必要時参照。

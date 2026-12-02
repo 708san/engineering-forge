@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PreOperationGuidanceTests(unittest.TestCase):
     def test_guidance_available_in_both_entrypoints(self):
-        for name in ("engineering-depth", "git-strategy", "integrated-strategy"):
+        for name in ("engineering-depth", "git-strategy", "integrated-strategy", "release-and-evaluation"):
             path = "knowledge/" + name + ".md"
             self.assertIn(path, REFERENCES)
             self.assertTrue((ROOT / path).is_file())

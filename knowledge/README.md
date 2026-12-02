@@ -14,3 +14,5 @@ R32–R34に対応する初期運用。ここは必須方法のカタログで�
 [engineering-practice.md](engineering-practice.md) は工学的知識から統合開発戦略・継続品質保証への接続を補強する任意の判断資料。固定手法一覧ではなく、必要な場合に調査・考案を追加する。
 
 実運用前の任意判断資料: [工学18領域](engineering-depth.md)、[Git・変更統合](git-strategy.md)、[統合戦略](integrated-strategy.md)。必要時のみ参照し、全資料の読込を強制しない。
+
+[配布・データ移行・分野固有の評価](release-and-evaluation.md) は必要時に参照する。実環境と小規模校正を分ける。
