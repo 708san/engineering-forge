@@ -1,4 +1,4 @@
-# Engineering Forge v0.18.0-preview.7
+# Engineering Forge v0.18.0-preview.8
 初回先行試用版の運用前改良。対象はChatGPTとCodexのみ。他のAI環境への対応は当面対象外。
 ## 使い方
 このリリースのタグまたは固定コミットの START.md をAIに参照させ、構想（または既存プロジェクト）を伝える。詳しくは bootstrap/quickstart.md。生成先には必要な開発体制・仕様・作業入口だけを残す。通常の継続開発にForgeの常時参照は不要。
@@ -24,3 +24,5 @@ https://github.com/708san/engineering-forge/tree/current を推奨入口に統�
 
 ## preview.7 — 利用マニュアルの集約
 利用者向けの入口 USAGE.md に、共通URL、4場面のChatGPT/Codex別指示例、継続開発、引き継ぎ、困ったときの対処、更新・フィードバックを統合。旧 use-cases.md は案内リンクとして維持。READMEから参照でき、配布物にも同梱する。補助機能の仕様・権限・正式受入条件は変更しない。
+## preview.8 — 能力に基づく永続化・継続開発
+特定AI・Git・保存機能を必須としない共通指針を追加。START、既存Skills、導入契約、利用ガイド、配布に反映。品質・専門性・保護条件・既存補助実装と正式受入64条件を維持する。初回URLのみ・Gitなし・別セッション再開・簡素な対照の試験設計を補強。実機の保存/再開・比較性能は未実証。重点試用対象はChatGPT・Codex、他環境は未検証。preview.7の210件・4環境成功（46386350650）を基準とし、この版のCI・公開・タグ照合後にcurrentを更新する。
