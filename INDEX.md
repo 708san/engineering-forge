@@ -128,6 +128,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_index.py`
 - `forge_integrate.py`
 - `forge_json.py`
+- `forge_local_checks.py`
 - `forge_mcp.py`
 - `forge_pack.py`
 - `forge_package_check.py`
@@ -177,6 +178,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_impact.py`
 - `tests/test_integrate.py`
 - `tests/test_json.py`
+- `tests/test_local_checks.py`
 - `tests/test_pack.py`
 - `tests/test_package_check.py`
 - `tests/test_pre_operation_guidance.py`

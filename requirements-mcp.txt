@@ -1,1 +1,2 @@
 mcp>=1.28,<2
+-r requirements-validator.txt

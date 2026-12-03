@@ -12,9 +12,12 @@ SCHEMA = Path(__file__).resolve().parent / 'schemas/blueprint.schema.json'
 from forge_json import load
 
 
-def validate(candidate, baseline=None):
-    schema = load(SCHEMA)
-    validator = Draft202012Validator(schema)
+def validate(candidate, baseline=None, *, schema=None):
+    if schema is None:
+        schema = load(SCHEMA)
+    # Explicit offline registry: no retrieval of remote schema references.
+    from referencing import Registry
+    validator = Draft202012Validator(schema, registry=Registry())
     errors = [f'schema: {list(e.absolute_path)}: {e.message}'
               for e in validator.iter_errors(candidate)]
     if errors:
@@ -51,7 +54,7 @@ def validate(candidate, baseline=None):
         if any(candidate[k] != baseline[k] for k in ('project_id', 'intent_ref')):
             errors.append('baseline project or intent mismatch')
         b = baseline['outcomes']
-        if not Draft202012Validator(schema['properties']['outcomes']).is_valid(b):
+        if not Draft202012Validator(schema['properties']['outcomes'], registry=Registry()).is_valid(b):
             return errors + ['invalid baseline outcomes']
         if len({o['id'] for o in b}) != len(b):
             errors.append('duplicate baseline outcome ID')

@@ -17,7 +17,7 @@ async def main():
             await session.initialize()
             names = {t.name for t in (await session.list_tools()).tools}
             assert names == {"get_version", "get_start", "list_resources", "read_resource",
-                             "search_knowledge", "get_capabilities"}, names
+                             "search_knowledge", "get_capabilities", "validate_blueprint", "get_progress"}, names
 
             async def call(name, args):
                 result = await session.call_tool(name, args)
@@ -34,11 +34,23 @@ async def main():
             search = await call("search_knowledge", {"source_commit": commit, "query": "START.md", "limit": 2})
             assert search["results"] and len(search["results"]) <= 2
             caps = await call("get_capabilities", {})
-            assert not caps["project_write"] and not caps["project_read"]
+            assert not caps["project_write"] and not caps["project_read"] and caps["validation_tools"]
+            candidate = (ROOT / "examples/portable-candidate/blueprint.json").read_text(encoding="utf-8")
+            baseline = (ROOT / "examples/portable-candidate/baseline.example.json").read_text(encoding="utf-8")
+            valid = await call("validate_blueprint", {"source_commit": commit, "candidate_json": candidate, "mode": "compare_baseline", "baseline_json": baseline})
+            assert valid["structural_check"] == "pass" and not valid["approval_verified"]
+            invalid = await call("validate_blueprint", {"source_commit": commit, "candidate_json": "{}", "mode": "new_proposal"})
+            assert invalid["structural_check"] == "fail"
+            ledger = (ROOT / "examples/progress-ledger.json").read_text(encoding="utf-8")
+            state = await call("get_progress", {"source_commit": commit, "ledger_json": ledger, "revision": "synthetic-r1"})
+            assert not state["project_revision_observed"]
+            for candidate_json, mode in [('{"x":1,"x":2}', "new_proposal"), ("{}", "compare_baseline")]:
+                result = await session.call_tool("validate_blueprint", {"source_commit": commit, "candidate_json": candidate_json, "mode": mode})
+                assert result.isError, result
             for pin, path in [(commit, "../secret"), ("0"*40, "START.md")]:
                 result = await session.call_tool("read_resource", {"source_commit": pin, "path": path})
                 assert result.isError, result
-            print("MCP stdio integration passed: initialize, six tools, content, version and negative cases")
+            print("MCP stdio integration passed: initialize, eight tools, content, version and negative cases")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ from forge_catalog import Catalog
 ROOT = Path(__file__).resolve().parent
 
 
-def make_server(catalog):
+def make_server(catalog, checks_available=False):
     from mcp.server.fastmcp import FastMCP
     server = FastMCP("engineering-forge", instructions=(
         "Call get_version then get_start; pin that source_commit for all reads. "
@@ -44,8 +44,22 @@ def make_server(catalog):
         return {"source_commit": catalog.commit, "transport": "stdio",
                 "read_references": True, "literal_search": True,
                 "project_read": False, "project_write": False, "network": False,
-                "validation_tools": False, "remote_current_verified": False,
+                "validation_tools": checks_available, "remote_current_verified": False,
                 "host_authority_verified": False}
+
+    if checks_available:
+        from forge_local_checks import blueprint, progress
+
+        @server.tool()
+        def validate_blueprint(source_commit: str, candidate_json: str, mode: str,
+                               baseline_json: str | None = None) -> dict:
+            """Structural check of supplied JSON only. Local use; no project file reads or approval."""
+            return blueprint(catalog, source_commit, candidate_json, mode, baseline_json)
+
+        @server.tool()
+        def get_progress(source_commit: str, ledger_json: str, revision: str) -> dict:
+            """Inspect supplied task ledger; claimed revision is not independently observed."""
+            return progress(catalog, source_commit, ledger_json, revision)
 
     return server
 
@@ -54,7 +68,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", required=True, help="trusted local committed revision, e.g. HEAD or current")
     args = parser.parse_args()
-    make_server(Catalog(ROOT, args.ref)).run(transport="stdio")
+    from forge_local_checks import runtime_matches
+    catalog = Catalog(ROOT, args.ref)
+    make_server(catalog, checks_available=runtime_matches(ROOT, catalog.commit)).run(transport="stdio")
 
 
 if __name__ == "__main__":
