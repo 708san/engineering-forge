@@ -1,0 +1,45 @@
+"""Mandatory real subprocess integration test in the dedicated MCP workflow."""
+import asyncio
+import json
+from pathlib import Path
+import sys
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+async def main():
+    params = StdioServerParameters(command=sys.executable,
+        args=["-B", str(ROOT / "forge_mcp.py"), "--ref", "HEAD"])
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            names = {t.name for t in (await session.list_tools()).tools}
+            assert names == {"get_version", "get_start", "list_resources", "read_resource",
+                             "search_knowledge", "get_capabilities"}, names
+
+            async def call(name, args):
+                result = await session.call_tool(name, args)
+                assert not result.isError, result
+                return result.structuredContent or json.loads(result.content[0].text)
+
+            v = await call("get_version", {})
+            commit = v["source_commit"]
+            assert len(commit) == 40 and not v["current_verified"]
+            start = await call("get_start", {"source_commit": commit})
+            assert "Engineering Forge" in start["content"]
+            refs = await call("list_resources", {"source_commit": commit})
+            assert any(x["path"] == "START.md" and x["sha256"] == start["sha256"] for x in refs["references"])
+            search = await call("search_knowledge", {"source_commit": commit, "query": "START.md", "limit": 2})
+            assert search["results"] and len(search["results"]) <= 2
+            caps = await call("get_capabilities", {})
+            assert not caps["project_write"] and not caps["project_read"]
+            for pin, path in [(commit, "../secret"), ("0"*40, "START.md")]:
+                result = await session.call_tool("read_resource", {"source_commit": pin, "path": path})
+                assert result.isError, result
+            print("MCP stdio integration passed: initialize, six tools, content, version and negative cases")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

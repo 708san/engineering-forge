@@ -1,0 +1,44 @@
+"""Shared allowlisted committed source access; never read working-tree project data."""
+from pathlib import Path
+import re
+from forge_integrate import git
+
+# Curated public foundation assets only; no project contents, history or local secrets.
+REFERENCES = (
+    'README.md', 'USAGE.md', 'bootstrap/distribution-contract.md', 'bootstrap/mcp-local.md', 'INDEX.md', 'bootstrap/acquisition.md', 'evaluation/acquisition-observation.md', 'RELEASE.md', 'START.md', 'OPERATE.md', 'bootstrap/feedback.md', 'bootstrap/use-cases.md', 'bootstrap/current.md', 'bootstrap/continuity.md', 'bootstrap/context-discovery.md', 'bootstrap/engineering-cycle.md', 'requirements.md', 'detail.md',
+    'architect-v0.5.md', 'generative-architecture.md', 'evaluation.md',
+    'evaluation-v0.5.md', 'bootstrap/contract.md', 'bootstrap/portable-project.md',
+    'bootstrap/quickstart.md', 'bootstrap/handoff.md', 'bootstrap/integration.md',
+    'bootstrap/change-impact.md', 'bootstrap/distribution.md', 'bootstrap/agent-adapters.md', 'bootstrap/progress.md', 'bootstrap/records.md', 'bootstrap/session.md', 'bootstrap/adaptation.md',
+    'evaluation/first-use.md', 'evaluation/acceptance-index.md', 'evaluation/upper-acceptance.md', 'evaluation/release-readiness.md', 'evaluation/run-record.md', 'evaluation/calibration-v0.12.md', 'evaluation/rubric.json', 'schemas/blueprint.schema.json', 'schemas/record.schema.json', 'schemas/project.schema.json', 'schemas/example-response-map.schema.json',
+    'knowledge/README.md', 'knowledge/lessons.md', 'knowledge/design-reasoning.md', 'knowledge/engineering-practice.md', 'knowledge/engineering-depth.md', 'knowledge/git-strategy.md', 'knowledge/integrated-strategy.md', 'knowledge/release-and-evaluation.md',
+    'evaluation/design-worked-example.md', 'evaluation/calibration-allocation-observation.md', 'evaluation/pre-operation-coverage.md', 'evaluation/domain-calibration.md', 'evaluation/operational-readiness.md',
+    *('.agents/skills/' + name + '/SKILL.md' for name in (
+        'architect-project', 'discover-intent', 'research-knowledge', 'design-method',
+        'design-organization', 'design-operations', 'review-blueprint', 'adapt-harness')),
+)
+SOURCE_FILES = ('distribution/plugin.json', 'distribution/SKILL.md', *REFERENCES)
+PREFIX = 'skills/engineering-forge/'
+
+
+def committed_blob(repo, commit, path):
+    raw = git(repo, 'ls-tree', '-z', commit, '--', path)
+    items = [x for x in raw.split(b'\0') if x]
+    if len(items) != 1:
+        raise ValueError('required source missing or ambiguous: ' + path)
+    meta, name = items[0].split(b'\t', 1)
+    mode, kind, oid = meta.decode('ascii').split()
+    if name.decode('utf-8') != path or kind != 'blob' or mode != '100644':
+        raise ValueError('required source is not a normal committed file: ' + path)
+    data = git(repo, 'cat-file', 'blob', oid)
+    data.decode('utf-8')  # All selected inputs are text.
+    return data
+
+
+def resolve_commit(repo, ref):
+    if not isinstance(ref, str) or not ref or ref.startswith('-'):
+        raise ValueError('invalid source ref')
+    commit = git(repo, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').decode().strip()
+    if not re.fullmatch('[0-9a-f]{40}|[0-9a-f]{64}', commit):
+        raise ValueError('invalid resolved commit')
+    return commit
