@@ -19,6 +19,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `.agents/skills/research-knowledge/SKILL.md`
 - `.agents/skills/review-blueprint/SKILL.md`
 - `.github/ISSUE_TEMPLATE/forge-feedback.md`
+- `.github/workflows/acquisition-probe.yml`
 - `.github/workflows/tests.yml`
 - `.gitignore`
 - `AGENTS.md`
@@ -177,3 +178,4 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_trial.py`
 - `tests/test_usage_docs.py`
 - `tests/test_validate.py`
+- `tools/probe_anonymous_access.py`
