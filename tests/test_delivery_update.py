@@ -47,3 +47,33 @@ class DeliveryUpdateTests(unittest.TestCase):
         self.assertEqual(update_status(b, b)["status"], "match")
         with self.assertRaises(ValueError):
             update_status("current", b)
+
+
+class CurrentObserverTests(unittest.TestCase):
+    def test_fixed_endpoint_and_no_credentials(self):
+        from forge_delivery import observe_current, CURRENT_URL
+        from unittest.mock import MagicMock
+        opener = MagicMock()
+        response = opener.open.return_value.__enter__.return_value
+        response.status = 200
+        response.geturl.return_value = CURRENT_URL
+        response.headers = {"Date": "test-date"}
+        response.read.return_value = json.dumps({"name": "current", "commit": {"sha": "b"*40}}).encode()
+        result = observe_current(opener=opener)
+        self.assertTrue(result["remote_current_observed"])
+        self.assertEqual(result["observed_commit"], "b"*40)
+        self.assertFalse(result["release_approval_verified"])
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, CURRENT_URL)
+        self.assertNotIn("Authorization", request.headers)
+        self.assertNotIn("Cookie", request.headers)
+        for bad in ({"name": "main", "commit": {"sha":"b"*40}},
+                    {"name": "current", "commit": {"sha":"bad"}}):
+            response.read.return_value = json.dumps(bad).encode()
+            self.assertFalse(observe_current(opener=opener)["remote_current_observed"])
+        response.geturl.return_value = "https://example.invalid"
+        self.assertFalse(observe_current(opener=opener)["remote_current_observed"])
+        opener.open.side_effect = OSError("network unavailable")
+        result = observe_current(opener=opener)
+        self.assertFalse(result["remote_current_observed"])
+        self.assertIsNone(result["observed_commit"])

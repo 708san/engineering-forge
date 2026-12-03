@@ -1,19 +1,23 @@
 """Prepare or inspect immutable Forge delivery candidates; never installs or publishes."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import re
 import sys
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 from forge_catalog import Catalog, PackageCatalog
 from forge_pack import build
-from forge_json import load
+from forge_json import load, loads
 from forge_sources import resolve_commit
 
 ROOT = Path(__file__).resolve().parent
 REPOSITORY = "708san/engineering-forge"
 PACKAGE = "engineering-forge-skills.zip"
 DESCRIPTOR = "DELIVERY.json"
+CURRENT_URL = "https://api.github.com/repos/708san/engineering-forge/branches/current"
+MAX_RESPONSE = 256 * 1024
 
 
 def full_commit(value):
@@ -88,6 +92,48 @@ def update_status(installed, recommended, project_pin=None):
             "project_changed": False}
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("unexpected redirect from current endpoint")
+
+
+def observe_current(*, opener=None):
+    """Explicit manager-side read of a fixed public endpoint; no install or approval."""
+    request = Request(CURRENT_URL, headers={
+        "User-Agent": "Engineering-Forge-delivery-observer/1",
+        "Accept": "application/vnd.github+json",
+        "Cache-Control": "no-cache"})
+    if opener is None:
+        opener = build_opener(NoRedirect())
+    try:
+        with opener.open(request, timeout=15) as response:
+            if response.status != 200 or response.geturl() != CURRENT_URL:
+                raise ValueError("unexpected current endpoint response")
+            raw = response.read(MAX_RESPONSE + 1)
+            if len(raw) > MAX_RESPONSE:
+                raise ValueError("current response too large")
+            data = loads(raw.decode("utf-8"))
+            if not isinstance(data, dict) or data.get("name") != "current":
+                raise ValueError("unexpected branch response")
+            commit_obj = data.get("commit")
+            if not isinstance(commit_obj, dict):
+                raise ValueError("missing commit")
+            commit = full_commit(commit_obj.get("sha"))
+            if len(commit) != 40:
+                raise ValueError("unexpected GitHub commit format")
+            return {"source_repository": REPOSITORY, "endpoint": CURRENT_URL,
+                    "observed_commit": commit, "remote_current_observed": True,
+                    "observed_at": datetime.now(timezone.utc).isoformat(),
+                    "server_date": response.headers.get("Date"),
+                    "release_approval_verified": False, "project_changed": False,
+                    "installed": False}
+    except (OSError, ValueError, TypeError, RecursionError) as exc:
+        return {"source_repository": REPOSITORY, "endpoint": CURRENT_URL,
+                "remote_current_observed": False, "observed_commit": None,
+                "reason": str(exc)[:300], "release_approval_verified": False,
+                "project_changed": False, "installed": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -98,6 +144,7 @@ def main():
     verify_parser.add_argument("directory")
     verify_parser.add_argument("--commit", required=True)
     verify_parser.add_argument("--sha256", required=True)
+    sub.add_parser("observe-current", help="explicit public read; never installs or updates")
     status_parser = sub.add_parser("status")
     status_parser.add_argument("--installed", required=True)
     status_parser.add_argument("--recommended", required=True)
@@ -108,13 +155,15 @@ def main():
             result = prepare(ROOT, a.ref, a.output_dir)
         elif a.command == "verify":
             result = check_directory(a.directory, a.commit, a.sha256)
+        elif a.command == "observe-current":
+            result = observe_current()
         else:
             result = update_status(a.installed, a.recommended, a.project_pin)
     except (OSError, ValueError, RuntimeError) as exc:
         print("delivery blocked: " + str(exc), file=sys.stderr)
         return 1
     print(json.dumps(result, indent=2, ensure_ascii=False))
-    return 0
+    return 2 if a.command == "observe-current" and not result["remote_current_observed"] else 0
 
 
 if __name__ == "__main__":
