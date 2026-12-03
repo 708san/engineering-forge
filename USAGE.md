@@ -11,6 +11,7 @@
 ```text
 以下の開発基盤を利用して、開発を進めてください。
 https://github.com/708san/engineering-forge/tree/current
+Gitを優先し、連携なしなら https://api.github.com/repos/708san/engineering-forge/branches/current と https://raw.githubusercontent.com/708san/engineering-forge/current/START.md も試し、同一コミットの必要資料を実際に取得してください。取得不能は明示してください。
 開発したい内容：
 ```
 
@@ -149,7 +150,7 @@ Gitは必須ではありません。AIが実際の能力を確認し、既存フ
 | 毎回確認を求める | 「委任済みの可逆的な判断は自律的に進め、重要判断だけ確認して」 |
 | 実際には試験できていない | 「実行した試験と未実施の試験、対象版、観測結果を区別して」 |
 
-URL取得ができない場合はアクセス可能な資料を使い、取得できなかった版を推測しません。読み取り専用なら候補と引き継ぎを作ります。
+URL取得ができない場合は [取得・探索・版確認](bootstrap/acquisition.md) の手順で許可された代替を試します。GitHub連携やダウンロードを必須にせず、固定版と必要資料が確認できなければ適用済みと報告しません。読み取り専用なら候補と引き継ぎを作ります。
 
 ## 8. 更新・フィードバック
 

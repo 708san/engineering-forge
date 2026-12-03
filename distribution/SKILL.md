@@ -26,7 +26,7 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 日常の開発とフィードバックは references/OPERATE.md および references/bootstrap/feedback.md。対象にこの基盤の全資料をコピーする必要はない。
 利用者の開始状況に応じた指示例は references/USAGE.md。固定分類として適用しない。
 
-標準利用入口は current。取得した完全コミットで資料を固定し、利用者に版指定を要求しない。配布版ではSOURCE.jsonの出所を確認し、実際の署名/実行認証と混同しない。更新方針は references/bootstrap/current.md。
+標準利用入口は current。取得経路の選択は references/bootstrap/acquisition.md。取得した完全コミットで資料を固定し、利用者に版指定を要求しない。配布版ではSOURCE.jsonの出所を確認し、実際の署名/実行認証と混同しない。更新方針は references/bootstrap/current.md。
 
 環境名やGitを前提とせず、references/bootstrap/continuity.md に従って実際の能力から品質を維持できる保存・更新・再開方法を選ぶ。保存不能時は手動登録できる資産と最小操作を示し、別セッションでの利用を未検証と区別する。
 

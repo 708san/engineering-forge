@@ -1,5 +1,6 @@
 # 配布方法（v0.11-dev）
 ## URL参照（既存の標準）
+取得手順は [acquisition.md](acquisition.md)。GitHub連携・ダウンロードを必須とせず、許可済み社内資料にも対応する。配布用ZIPは任意でソース全体ではない。
 ChatGPT、Codexにリポジトリと START.md を示す。書込・コマンド・ネイティブSkillの利用能力は環境ごとに確認する。これが基本であり、プラグインは必須ではない。
 ## 任意の配布用プラグイン
 OpenAIの公開仕様にある portable Agent Plugins の skill-only 構造を採用する（公式資料 https://developers.openai.com/plugins/build/plugins 、https://developers.openai.com/plugins/concepts/skills ）。インストール可否・審査・利用可能な画面は未検証。
