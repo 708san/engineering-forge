@@ -21,7 +21,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verify(path, expected_commit, expected_sha256):
+def verified_entries(path, expected_commit, expected_sha256):
     if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', expected_commit):
         raise ValueError('expected full commit ID required')
     if not re.fullmatch(r'[0-9a-f]{64}', expected_sha256):
@@ -52,15 +52,21 @@ def verify(path, expected_commit, expected_sha256):
                 or m['runtime_verified'] is not False or m['approval_verified'] is not False
                 or not isinstance(m['sha256'], dict) or set(m['sha256']) != EXPECTED):
             raise ValueError('provenance mismatch')
+        entries = {}
         for name in sorted(EXPECTED):
             contents = z.read(name)
             contents.decode('utf-8')
             if digest(contents) != m['sha256'][name]:
                 raise ValueError('entry digest mismatch: ' + name)
-    return {'source_commit': expected_commit, 'package_sha256': expected_sha256,
+            entries[name] = contents
+    return entries, {'source_commit': expected_commit, 'package_sha256': expected_sha256,
             'entry_count': len(EXPECTED), 'content_check': 'match',
             'release_authenticity_verified': False, 'runtime_verified': False,
             'installed': False, 'files_extracted': False}
+
+
+def verify(path, expected_commit, expected_sha256):
+    return verified_entries(path, expected_commit, expected_sha256)[1]
 
 
 def main():

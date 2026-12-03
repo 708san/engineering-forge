@@ -8,3 +8,5 @@ MCP = Model Context Protocol（AIと外部データ・ツールを接続する�
 ## 統合・引き継ぎ（開発候補）
 compare_skills_manifest は同梱 SOURCE.json とサーバー側の全期待ハッシュを照合する。実際のインストール済みバイトを検査しないので、必要なら既存 check-package による別検査を行う。版違い・欠落・余分・内容ハッシュ不一致を区別する。
 verify_handoff と check_change_impact は既存の引き継ぎ・影響検査の純粋処理部分を再利用。対象環境で許可済みのローカル手段で採取した SHA-256 の対応表を入力する。対象ファイルの実読取や真偽確認はMCPでは行わず、権限・変更の網羅性・正式承認は証明しない。検証機能は固定版のコード一致を起動時に観測できる場合のみ提供。
+
+検査済みSkills ZIPを参照する --package / --commit / --sha256 起動方式も利用可能。ソース参照時のGit取得は不要だが、信頼済みサーバーコード・依存の導入は必要。この方式は資料・検索・出所照合のみ（検査ツールなし）。[delivery-update.md](delivery-update.md) を参照。

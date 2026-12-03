@@ -1,0 +1,49 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from forge_delivery import prepare, check_directory, update_status, PACKAGE, DESCRIPTOR
+from forge_catalog import Catalog, PackageCatalog
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DeliveryUpdateTests(unittest.TestCase):
+    def test_prepare_verify_and_read_without_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d) / "candidate"
+            meta = prepare(ROOT, "HEAD", dest)
+            commit, digest = meta["source_commit"], meta["package_sha256"]
+            result = check_directory(dest, commit, digest)
+            self.assertEqual(result["content_check"], "match")
+            self.assertFalse(result["installed"])
+            p = PackageCatalog(dest / PACKAGE, commit, digest)
+            g = Catalog(ROOT, commit)
+            self.assertEqual(p.list(commit), g.list(commit))
+            self.assertEqual(p.read(commit, "START.md"), g.read(commit, "START.md"))
+            self.assertEqual(p.version()["delivery"], "verified_package_snapshot")
+            with self.assertRaises(FileExistsError):
+                prepare(ROOT, "HEAD", dest)
+            with self.assertRaises(ValueError):
+                PackageCatalog(dest / PACKAGE, commit, "0"*64)
+            with self.assertRaises(ValueError):
+                p.read("0"*40, "START.md")
+            with self.assertRaises(ValueError):
+                p.read(commit, "../secret")
+            desc = json.loads((dest / DESCRIPTOR).read_text())
+            desc["package"] = "../secret"
+            (dest / DESCRIPTOR).write_text(json.dumps(desc))
+            with self.assertRaises(ValueError):
+                check_directory(dest, commit, digest)
+
+    def test_version_comparison_keeps_existing_pin(self):
+        a, b = "a"*40, "b"*40
+        result = update_status(a, b, a)
+        self.assertEqual(result["new_project_candidate"], b)
+        self.assertEqual(result["existing_project_version"], a)
+        self.assertTrue(result["existing_project_update_requires_review"])
+        self.assertFalse(result["remote_current_observed"])
+        self.assertFalse(result["project_changed"])
+        self.assertEqual(update_status(b, b)["status"], "match")
+        with self.assertRaises(ValueError):
+            update_status("current", b)

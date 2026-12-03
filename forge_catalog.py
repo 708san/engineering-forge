@@ -24,14 +24,21 @@ class Catalog:
             if len(data) > MAX_FILE or total > MAX_TOTAL:
                 raise ValueError("reference size limit")
             items[path] = data
+        self._load_items(items, {
+            "plugin.json": committed_blob(repo, self.commit, "distribution/plugin.json"),
+            PREFIX + "SKILL.md": committed_blob(repo, self.commit, "distribution/SKILL.md"),
+        })
+
+    def _load_items(self, items, entrypoints):
         if not set(CORE) <= items.keys():
             raise ValueError("required reference missing")
         self._items = MappingProxyType(items)
         self._package_hashes = MappingProxyType({
-            "plugin.json": hashlib.sha256(committed_blob(repo, self.commit, "distribution/plugin.json")).hexdigest(),
-            PREFIX + "SKILL.md": hashlib.sha256(committed_blob(repo, self.commit, "distribution/SKILL.md")).hexdigest(),
+            **{p: hashlib.sha256(d).hexdigest() for p, d in entrypoints.items()},
             **{PREFIX + "references/" + p: hashlib.sha256(d).hexdigest() for p, d in items.items()}
         })
+
+    delivery = "local_committed_snapshot"
 
     def _pin(self, commit):
         if commit != self.commit:
@@ -39,7 +46,7 @@ class Catalog:
 
     def version(self):
         return {"source_commit": self.commit, "source_repository": "708san/engineering-forge",
-                "delivery": "local_committed_snapshot", "reference_count": len(self._items),
+                "delivery": self.delivery, "reference_count": len(self._items),
                 "current_verified": False, "runtime_verified": False,
                 "approval_verified": False}
 
@@ -100,3 +107,17 @@ class Catalog:
                 "missing": missing, "extra": extra, "changed": changed,
                 "package_bytes_verified": False, "runtime_verified": False,
                 "approval_verified": False}
+
+
+class PackageCatalog(Catalog):
+    """Read only verified package bytes; no Git repository or project path needed."""
+    delivery = "verified_package_snapshot"
+
+    def __init__(self, package_path, expected_commit, expected_sha256):
+        from forge_package_check import verified_entries
+        entries, _ = verified_entries(package_path, expected_commit, expected_sha256)
+        self.commit = expected_commit
+        items = {p: entries[PREFIX + "references/" + p] for p in REFERENCES}
+        if any(len(data) > MAX_FILE for data in items.values()):
+            raise ValueError("reference size limit")
+        self._load_items(items, {p: entries[p] for p in ("plugin.json", PREFIX + "SKILL.md")})

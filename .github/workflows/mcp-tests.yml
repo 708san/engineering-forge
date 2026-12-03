@@ -24,3 +24,4 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -r requirements-mcp.txt
       - run: python -B tests/mcp_stdio_smoke.py
+      - run: python -B tests/mcp_package_smoke.py

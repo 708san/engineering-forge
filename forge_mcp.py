@@ -1,7 +1,7 @@
 """Optional local, read-only MCP (Model Context Protocol) server."""
 import argparse
 from pathlib import Path
-from forge_catalog import Catalog
+from forge_catalog import Catalog, PackageCatalog
 
 ROOT = Path(__file__).resolve().parent
 
@@ -15,7 +15,7 @@ def make_server(catalog, checks_available=False):
 
     @server.tool()
     def get_version() -> dict:
-        """Identify the fixed local Forge source commit, not the latest remote version."""
+        """Identify the fixed Forge source commit, not the latest remote version."""
         return catalog.version()
 
     @server.tool()
@@ -83,11 +83,23 @@ def make_server(catalog, checks_available=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ref", required=True, help="trusted local committed revision, e.g. HEAD or current")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--ref", help="trusted local committed revision, e.g. HEAD or current")
+    source.add_argument("--package", help="trusted Skills ZIP; no source checkout necessary at runtime")
+    parser.add_argument("--commit", help="independently retained package source commit")
+    parser.add_argument("--sha256", help="independently retained package SHA-256")
     args = parser.parse_args()
-    from forge_local_checks import runtime_matches
-    catalog = Catalog(ROOT, args.ref)
-    make_server(catalog, checks_available=runtime_matches(ROOT, catalog.commit)).run(transport="stdio")
+    if args.package:
+        if not args.commit or not args.sha256:
+            parser.error("--package requires --commit and --sha256")
+        catalog = PackageCatalog(args.package, args.commit, args.sha256)
+        make_server(catalog, checks_available=False).run(transport="stdio")
+    else:
+        if args.commit or args.sha256:
+            parser.error("--commit/--sha256 are for --package only")
+        from forge_local_checks import runtime_matches
+        catalog = Catalog(ROOT, args.ref)
+        make_server(catalog, checks_available=runtime_matches(ROOT, catalog.commit)).run(transport="stdio")
 
 
 if __name__ == "__main__":

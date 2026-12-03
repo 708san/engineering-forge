@@ -39,3 +39,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 任意のForge MCPが既に導入されている場合のみ get_version で同梱SOURCE.jsonと完全コミットを照合する。不一致なら黙って混在させず、同梱版のみで継続するか明示的な更新を検討する。MCPは必須ではない。詳細は references/bootstrap/distribution-contract.md と references/bootstrap/mcp-local.md。
 
 同版の任意MCPに compare_skills_manifest がある場合は SOURCE.json を渡して期待ハッシュを照合できる。対象プロジェクトの内容ではなくForge同梱の出所情報のみ。合格はインストール実体の検証ではない。不一致なら混在させない。
+
+配布元の更新と案件固定版の更新は別。references/bootstrap/delivery-update.md を必要時参照し、取得した版を暗黙変更しない。

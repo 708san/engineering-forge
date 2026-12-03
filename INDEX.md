@@ -60,6 +60,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `bootstrap/continuity.md`
 - `bootstrap/contract.md`
 - `bootstrap/current.md`
+- `bootstrap/delivery-update.md`
 - `bootstrap/distribution-contract.md`
 - `bootstrap/distribution.md`
 - `bootstrap/engineering-cycle.md`
@@ -122,6 +123,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_agents.py`
 - `forge_baseline.py`
 - `forge_catalog.py`
+- `forge_delivery.py`
 - `forge_guard.py`
 - `forge_handoff.py`
 - `forge_impact.py`
@@ -160,6 +162,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `self/distribution-plan.md`
 - `self/plan.md`
 - `self/pre-operation-plan.md`
+- `tests/mcp_package_smoke.py`
 - `tests/mcp_stdio_smoke.py`
 - `tests/test_acquisition.py`
 - `tests/test_agents.py`
@@ -171,6 +174,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_completion.py`
 - `tests/test_continuity.py`
 - `tests/test_delivery_integration.py`
+- `tests/test_delivery_update.py`
 - `tests/test_domain_calibration.py`
 - `tests/test_e2e.py`
 - `tests/test_guard.py`

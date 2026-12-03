@@ -1,0 +1,45 @@
+"""Exercise MCP on an immutable package, without Git lookup in the server."""
+import asyncio
+import json
+from pathlib import Path
+import sys
+import tempfile
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from forge_delivery import prepare, PACKAGE
+
+
+async def main():
+    with tempfile.TemporaryDirectory() as d:
+        dest = Path(d) / "delivery"
+        meta = prepare(ROOT, "HEAD", dest)
+        pin = meta["source_commit"]
+        params = StdioServerParameters(command=sys.executable,
+            args=["-B", str(ROOT / "forge_mcp.py"), "--package", str(dest / PACKAGE),
+                  "--commit", pin, "--sha256", meta["package_sha256"]], cwd=d)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                names = {t.name for t in (await session.list_tools()).tools}
+                assert names == {"get_version", "get_start", "list_resources", "read_resource",
+                                 "search_knowledge", "compare_skills_manifest", "get_capabilities"}, names
+                async def call(name, args):
+                    result = await session.call_tool(name, args)
+                    assert not result.isError, result
+                    return result.structuredContent or json.loads(result.content[0].text)
+                v = await call("get_version", {})
+                assert v["source_commit"] == pin and v["delivery"] == "verified_package_snapshot"
+                caps = await call("get_capabilities", {})
+                assert not caps["validation_tools"] and not caps["project_read"] and not caps["project_write"]
+                start = await call("get_start", {"source_commit": pin})
+                assert "Engineering Forge" in start["content"]
+                wrong = await session.call_tool("get_start", {"source_commit": "0"*40})
+                assert wrong.isError
+                print("MCP package mode passed: immutable source, seven tools, no project access")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
