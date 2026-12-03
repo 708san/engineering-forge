@@ -15,5 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Test public API and pinned Raw without authentication
+      - name: Test current public API and pinned Raw without authentication
         run: env -u GH_TOKEN -u GITHUB_TOKEN python3 -B tools/probe_anonymous_access.py
+      - name: Test candidate version and source index without authentication
+        run: env -u GH_TOKEN -u GITHUB_TOKEN python3 -B tools/probe_anonymous_access.py --branch feature/acquisition-routing --expected-commit "$GITHUB_SHA" --check-index

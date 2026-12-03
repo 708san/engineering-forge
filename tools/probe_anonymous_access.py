@@ -3,6 +3,7 @@
 Run on a network-enabled host. No tokens, no GitHub client, no external mirror.
 Output is diagnostic evidence, not evidence of ChatGPT web access.
 """
+import argparse
 import base64
 import hashlib
 import json
@@ -60,6 +61,15 @@ def blob_sha(data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--branch', default='current')
+    parser.add_argument('--expected-commit')
+    parser.add_argument('--check-index', action='store_true')
+    args = parser.parse_args()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]*', args.branch):
+        raise ValueError('invalid branch')
+    if args.expected_commit and not re.fullmatch(r'[0-9a-f]{40}', args.expected_commit):
+        raise ValueError('invalid expected commit')
     print("Anonymous direct HTTP probe: no Authorization, cookies or API key", flush=True)
     control = get("https://raw.githubusercontent.com/octocat/Hello-World/master/README")
     if b"Hello World" not in control:
@@ -67,21 +77,28 @@ def main():
     repo = api("")
     if repo.get("private") is not False:
         raise ValueError("repository not public")
-    branch = api("/branches/current")
+    branch = api("/branches/" + quote(args.branch, safe=""))
     commit = branch["commit"]["sha"]
     tree = branch["commit"]["commit"]["tree"]["sha"]
     if not all(re.fullmatch(r"[0-9a-f]{40}", v) for v in (commit, tree)):
         raise ValueError("invalid commit/tree")
+    if args.expected_commit and commit != args.expected_commit:
+        raise ValueError("branch changed or unexpected commit")
     listing = api("/git/trees/" + tree + "?recursive=1")
     if listing["truncated"] or listing["sha"] != tree:
         raise ValueError("incomplete or wrong tree")
     entries = {x["path"]: x for x in listing["tree"] if x["type"] == "blob"}
     print(json.dumps({"commit": commit, "tree": tree, "files": len(entries)}), flush=True)
-    for path in REQUIRED:
+    required = REQUIRED + (("INDEX.md", "bootstrap/acquisition.md", "USAGE.md") if args.check_index else ())
+    for path in required:
         data = get(RAW + "/" + commit + "/" + quote(path))
         if blob_sha(data) != entries[path]["sha"]:
             raise ValueError("raw content mismatch: " + path)
-        data.decode("utf-8")
+        content = data.decode("utf-8")
+        if path == "INDEX.md":
+            indexed = re.findall(r"^- `([^`]+)`$", content, flags=re.M)
+            if len(indexed) != len(set(indexed)) or set(indexed) != set(entries):
+                raise ValueError("source index differs from fixed tree")
     path = "START.md"
     response = api("/contents/" + path + "?ref=" + commit)
     if response["encoding"] != "base64":
@@ -90,7 +107,8 @@ def main():
     if blob_sha(data) != entries[path]["sha"] or response["sha"] != entries[path]["sha"]:
         raise ValueError("API content mismatch")
     print(json.dumps({"result": "anonymous_http_verified", "commit": commit,
-                      "pinned_raw_files": len(REQUIRED), "api_contents_verified": True,
+                      "branch": args.branch, "pinned_raw_files": len(required),
+                      "source_index_verified": args.check_index, "api_contents_verified": True,
                       "chatgpt_web_verified": False}), flush=True)
     return 0
 
