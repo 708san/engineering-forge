@@ -52,9 +52,10 @@ def make_server(catalog, checks_available=False):
 
         @server.tool()
         def validate_blueprint(source_commit: str, candidate_json: str, mode: str,
-                               baseline_json: str | None = None) -> dict:
+                               baseline_json: str = "") -> dict:
             """Structural check of supplied JSON only. Local use; no project file reads or approval."""
-            return blueprint(catalog, source_commit, candidate_json, mode, baseline_json)
+            return blueprint(catalog, source_commit, candidate_json, mode,
+                             baseline_json if baseline_json != "" else None)
 
         @server.tool()
         def get_progress(source_commit: str, ledger_json: str, revision: str) -> dict:
