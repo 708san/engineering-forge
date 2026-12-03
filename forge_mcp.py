@@ -41,8 +41,8 @@ def make_server(catalog, checks_available=False):
     @server.tool()
     def compare_skills_manifest(source_commit: str, manifest_json: str) -> dict:
         """Compare supplied SOURCE.json with pinned expected hashes; not actual installed bytes."""
-        from forge_local_checks import parse
-        return catalog.compare_package(source_commit, parse(manifest_json))
+        from forge_json import bounded_loads
+        return catalog.compare_package(source_commit, bounded_loads(manifest_json))
 
     @server.tool()
     def get_capabilities() -> dict:

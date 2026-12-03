@@ -15,3 +15,9 @@ Gitソース版: forge_mcp.py --ref <固定コミット>。従来のローカル
 
 ## 公開currentの明示確認
 ネットワーク使用を許可された管理者は python -B forge.py delivery observe-current で公開GitHubの固定APIを一度だけ観測できる。対象案件・版・ファイルパスを遠隔に送信しない。認証ヘッダ・Cookie・APIキーは設定せず、リダイレクトは拒否する。観測時刻を記録し、失敗なら取得不能として扱い、既存版を維持する。観測成功は公開タグ・配布物・品質承認の独立検証に代わらない。非公開環境では組織承認済みの管理者が観測した版を status に渡す。MCPからこの処理を呼び出さない。
+
+
+## 同一版の配布候補の自動生成
+python -B forge.py release-candidate prepare --ref <固定コミット> --output-dir <新規ディレクトリ> で Skills ZIP、DELIVERY.json、最小MCPランタイムZIP、RELEASE-CANDIDATE.json、SHA256SUMS.txt を生成。verify <ディレクトリ> --commit <SHA> --manifest-sha256 <独立取得したSHA256> で一式を照合する。候補メタデータは正式承認や署名ではない。
+最小MCPランタイムは7ファイル（Pythonコード6件と依存指定）で、Git操作、更新管理、プロジェクト検査の実装を同梱しない。信頼済み版の検証後に、組織の許可された環境で展開・依存導入し forge_mcp_package.py --package <Skills ZIP> --commit <SHA> --sha256 <ZIP SHA256> から起動する。MCP SDKの直接依存は1.30.0固定、推移依存の完全固定・隔離は別途。管理者が新しい版を別に配布し、既存セッションを勝手に更新しない。
+開発ブランチではMCP4環境試験と候補ジョブ内回帰試験後にCI（継続的インテグレーション）成果物として7日間保存。別の4環境回帰試験も正式リリース前に確認する。これは公開タグ・current・ホストへのインストールを変更しない候補生成。GitHub Actionsからの取得にはサービス側の権限が必要なことがある。現行のリリース手順・公開条件は保持し、正式配布の有効化は別途行う。

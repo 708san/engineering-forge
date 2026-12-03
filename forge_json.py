@@ -28,3 +28,15 @@ def loads(text):
 
 def load(path):
     return loads(Path(path).read_text(encoding='utf-8'))
+
+
+MAX_INPUT = 128 * 1024
+
+
+def bounded_loads(text):
+    if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_INPUT:
+        raise ValueError("JSON input exceeds 128 KiB or is not text")
+    try:
+        return loads(text)
+    except RecursionError as exc:
+        raise ValueError("JSON too deeply nested") from exc

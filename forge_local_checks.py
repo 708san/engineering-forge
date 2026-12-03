@@ -1,9 +1,7 @@
 """Data-only optional local checks. No project path arguments or network."""
 from pathlib import Path
 from forge_sources import committed_blob
-from forge_json import loads
-
-MAX_INPUT = 128 * 1024
+from forge_json import loads, bounded_loads, MAX_INPUT
 RUNTIME_FILES = ("forge_local_checks.py", "forge_validate.py", "forge_json.py",
                  "forge_progress.py", "forge_mcp.py", "forge_sources.py", "forge_catalog.py",
                  "forge_handoff.py", "forge_impact.py", "forge_integrate.py", "forge_preview.py")
@@ -21,12 +19,7 @@ def runtime_matches(repo, commit):
 
 
 def parse(text):
-    if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_INPUT:
-        raise ValueError("JSON input exceeds 128 KiB or is not text")
-    try:
-        return loads(text)
-    except RecursionError as exc:
-        raise ValueError("JSON too deeply nested") from exc
+    return bounded_loads(text)
 
 
 def blueprint(catalog, commit, candidate_json, mode, baseline_json=None):

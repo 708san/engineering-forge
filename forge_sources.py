@@ -1,7 +1,10 @@
 """Shared allowlisted committed source access; never read working-tree project data."""
 from pathlib import Path
 import re
-from forge_integrate import git
+def git(repo, *args):
+    # Package-only serving must not import Git/project management helpers.
+    from forge_integrate import git as run
+    return run(repo, *args)
 
 # Curated public foundation assets only; no project contents, history or local secrets.
 REFERENCES = (

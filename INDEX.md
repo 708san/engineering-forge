@@ -132,11 +132,13 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_json.py`
 - `forge_local_checks.py`
 - `forge_mcp.py`
+- `forge_mcp_package.py`
 - `forge_pack.py`
 - `forge_package_check.py`
 - `forge_preview.py`
 - `forge_progress.py`
 - `forge_records.py`
+- `forge_release_candidate.py`
 - `forge_session.py`
 - `forge_sources.py`
 - `forge_trial.py`
@@ -150,6 +152,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `knowledge/integrated-strategy.md`
 - `knowledge/lessons.md`
 - `knowledge/release-and-evaluation.md`
+- `requirements-mcp-runtime.txt`
 - `requirements-mcp.txt`
 - `requirements-validator.txt`
 - `requirements.md`
@@ -162,6 +165,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `self/distribution-plan.md`
 - `self/plan.md`
 - `self/pre-operation-plan.md`
+- `tests/mcp_isolated_runtime_smoke.py`
 - `tests/mcp_package_smoke.py`
 - `tests/mcp_stdio_smoke.py`
 - `tests/test_acquisition.py`
@@ -190,6 +194,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_preview.py`
 - `tests/test_progress.py`
 - `tests/test_records.py`
+- `tests/test_release_candidate.py`
 - `tests/test_session.py`
 - `tests/test_strategy_calibration.py`
 - `tests/test_trial.py`

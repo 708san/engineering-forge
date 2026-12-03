@@ -9,7 +9,7 @@ import sys
 import zipfile
 
 from forge_json import loads
-from forge_pack import PREFIX, REFERENCES
+from forge_sources import PREFIX, REFERENCES
 
 MANIFEST = PREFIX + 'references/SOURCE.json'
 EXPECTED = {'plugin.json', PREFIX + 'SKILL.md',

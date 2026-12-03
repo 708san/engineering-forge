@@ -15,6 +15,7 @@ COMMANDS = {
     'impact': 'forge_impact.py',
     'pack': 'forge_pack.py',
     'delivery': 'forge_delivery.py',
+    'release-candidate': 'forge_release_candidate.py',
     'check-package': 'forge_package_check.py',
     'agents': 'forge_agents.py',
     'progress': 'forge_progress.py',

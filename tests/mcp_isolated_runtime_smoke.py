@@ -1,0 +1,54 @@
+"""Real MCP process from the minimal runtime archive outside the source checkout."""
+import asyncio
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from forge_release_candidate import build_candidate, check_candidate, runtime_entries, RUNTIME, PACKAGE
+
+
+async def main():
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        dest, runtime, empty = root / "candidate", root / "runtime", root / "empty-path"
+        runtime.mkdir()
+        empty.mkdir()
+        meta = build_candidate(ROOT, "HEAD", dest)
+        pin = meta["source_commit"]
+        check_candidate(dest, pin, meta["manifest_sha256"])
+        for path, data in runtime_entries((dest / RUNTIME).read_bytes(), pin).items():
+            (runtime / path).write_bytes(data)
+        params = StdioServerParameters(command=sys.executable,
+            args=["-E", "-s", "-B", str(runtime / "forge_mcp_package.py"),
+                  "--package", str(dest / PACKAGE), "--commit", pin,
+                  "--sha256", meta["files"][PACKAGE]], cwd=str(runtime),
+            env={"PATH": str(empty)})
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                names = {t.name for t in (await session.list_tools()).tools}
+                assert names == {"get_version", "get_start", "list_resources", "read_resource",
+                                 "search_knowledge", "compare_skills_manifest", "get_capabilities"}, names
+                async def call(name, args):
+                    result = await session.call_tool(name, args)
+                    assert not result.isError, result
+                    return result.structuredContent or json.loads(result.content[0].text)
+                v = await call("get_version", {})
+                assert v["source_commit"] == pin and v["delivery"] == "verified_package_snapshot"
+                caps = await call("get_capabilities", {})
+                assert not caps["project_read"] and not caps["project_write"] and not caps["validation_tools"]
+                start = await call("get_start", {"source_commit": pin})
+                assert "Engineering Forge" in start["content"]
+                bad = await session.call_tool("read_resource", {"source_commit": pin, "path": "../secret"})
+                assert bad.isError
+                print("Isolated package-only MCP passed: no checkout, no Git in PATH, seven read-only tools")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
