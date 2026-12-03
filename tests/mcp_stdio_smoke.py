@@ -17,7 +17,8 @@ async def main():
             await session.initialize()
             names = {t.name for t in (await session.list_tools()).tools}
             assert names == {"get_version", "get_start", "list_resources", "read_resource",
-                             "search_knowledge", "get_capabilities", "validate_blueprint", "get_progress"}, names
+                             "search_knowledge", "get_capabilities", "validate_blueprint", "get_progress",
+                             "compare_skills_manifest", "verify_handoff", "check_change_impact"}, names
 
             async def call(name, args):
                 result = await session.call_tool(name, args)
@@ -44,13 +45,35 @@ async def main():
             ledger = (ROOT / "examples/progress-ledger.json").read_text(encoding="utf-8")
             state = await call("get_progress", {"source_commit": commit, "ledger_json": ledger, "revision": "synthetic-r1"})
             assert not state["project_revision_observed"]
+            # Protocol-level tests for the delivery and hash-only project checks.
+            sys.path.insert(0, str(ROOT))
+            from forge_pack import build
+            from forge_handoff import snapshot
+            _, meta = build(ROOT, commit)
+            match = await call("compare_skills_manifest", {"source_commit": commit, "manifest_json": json.dumps(meta)})
+            assert match["manifest_match"] and not match["package_bytes_verified"]
+            meta["source_commit"] = "0"*40
+            mismatch = await call("compare_skills_manifest", {"source_commit": commit, "manifest_json": json.dumps(meta)})
+            assert not mismatch["manifest_match"]
+            spec = {"project":"fixture", "forge_commit":commit, "target_commit":None,
+                    "entrypoint":"blueprint.json", "context":["blueprint.json"],
+                    "next_actions":["review"], "blockers":[]}
+            manifest = snapshot(ROOT / "examples/portable-candidate", spec)
+            args = {"source_commit":commit, "manifest_json":json.dumps(manifest),
+                    "observed_json":json.dumps(manifest["sha256"])}
+            verified = await call("verify_handoff", args)
+            assert verified["result"]["context_check"] == "match" and not verified["project_files_observed"]
+            args["observed_json"] = json.dumps({"blueprint.json":"0"*64})
+            graph = {"records":[{"id":"R1","kind":"requirement","files":["blueprint.json"],"depends_on":[]}]}
+            affected = await call("check_change_impact", {**args, "graph_json":json.dumps(graph)})
+            assert affected["result"]["direct"] == ["R1"]
             for candidate_json, mode in [('{"x":1,"x":2}', "new_proposal"), ("{}", "compare_baseline")]:
                 result = await session.call_tool("validate_blueprint", {"source_commit": commit, "candidate_json": candidate_json, "mode": mode})
                 assert result.isError, result
             for pin, path in [(commit, "../secret"), ("0"*40, "START.md")]:
                 result = await session.call_tool("read_resource", {"source_commit": pin, "path": path})
                 assert result.isError, result
-            print("MCP stdio integration passed: initialize, eight tools, content, version and negative cases")
+            print("MCP stdio integration passed: initialize, eleven tools, content, version and negative cases")
 
 
 if __name__ == "__main__":

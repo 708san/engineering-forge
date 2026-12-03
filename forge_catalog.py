@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 from types import MappingProxyType
-from forge_sources import REFERENCES, committed_blob, resolve_commit
+from forge_sources import REFERENCES, PREFIX, committed_blob, resolve_commit
 
 MAX_FILE = 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
@@ -27,6 +27,11 @@ class Catalog:
         if not set(CORE) <= items.keys():
             raise ValueError("required reference missing")
         self._items = MappingProxyType(items)
+        self._package_hashes = MappingProxyType({
+            "plugin.json": hashlib.sha256(committed_blob(repo, self.commit, "distribution/plugin.json")).hexdigest(),
+            PREFIX + "SKILL.md": hashlib.sha256(committed_blob(repo, self.commit, "distribution/SKILL.md")).hexdigest(),
+            **{PREFIX + "references/" + p: hashlib.sha256(d).hexdigest() for p, d in items.items()}
+        })
 
     def _pin(self, commit):
         if commit != self.commit:
@@ -72,3 +77,26 @@ class Catalog:
         found.sort(key=lambda x: (not x["path_match"], -x["match_lines"], x["path"]))
         return {"source_commit": self.commit, "search_mode": "literal_casefold",
                 "total_matches": len(found), "results": found[:limit]}
+
+    def compare_package(self, commit, manifest):
+        self._pin(commit)
+        fields = {"source_commit", "source_repository", "sha256", "runtime_verified", "approval_verified"}
+        if not isinstance(manifest, dict) or set(manifest) != fields:
+            raise ValueError("invalid package manifest")
+        if manifest["source_repository"] != "708san/engineering-forge":
+            raise ValueError("unexpected source repository")
+        if manifest["runtime_verified"] is not False or manifest["approval_verified"] is not False:
+            raise ValueError("invalid package provenance flags")
+        supplied = manifest["sha256"]
+        if not isinstance(supplied, dict) or not all(isinstance(v, str) for v in supplied.values()):
+            raise ValueError("invalid package digest map")
+        expected = self._package_hashes
+        missing = sorted(expected.keys() - supplied.keys())
+        extra = sorted(supplied.keys() - expected.keys())
+        changed = sorted(p for p in expected.keys() & supplied.keys() if expected[p] != supplied[p])
+        same_commit = manifest["source_commit"] == self.commit
+        return {"source_commit": self.commit, "commit_match": same_commit,
+                "manifest_match": same_commit and not (missing or extra or changed),
+                "missing": missing, "extra": extra, "changed": changed,
+                "package_bytes_verified": False, "runtime_verified": False,
+                "approval_verified": False}

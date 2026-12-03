@@ -59,20 +59,37 @@ def snapshot(directory, spec):
             'sha256': {name: digest(local_file(base, name)) for name in spec['context']}}
 
 
+def compare_observed(manifest, observed):
+    """Compare supplied hashes only; no filesystem observation or authority claim."""
+    if (not isinstance(manifest, dict) or set(manifest) != {'version', 'spec', 'sha256'}
+            or type(manifest['version']) is not int or manifest['version'] != 1):
+        raise ValueError('unsupported manifest')
+    validate(manifest['spec'])
+    names = set(manifest['spec']['context'])
+    for name in names:
+        path = PurePosixPath(name)
+        if path.is_absolute() or path.as_posix() != name or not path.parts or '..' in path.parts:
+            raise ValueError('unsafe context path')
+        for part in path.parts:
+            check_name(part)
+    expected = manifest['sha256']
+    for hashes in (expected, observed):
+        if (not isinstance(hashes, dict) or hashes.keys() != names
+                or not all(isinstance(v, str) and re.fullmatch('[0-9a-f]{64}', v)
+                           for v in hashes.values())):
+            raise ValueError('invalid digest map')
+    changed = sorted(k for k, v in observed.items() if expected[k] != v)
+    return {'context_check': 'changed' if changed else 'match', 'changed': changed,
+            'git_revision_verified': False, 'authority_verified': False,
+            'next_actions_are_proposals': True}
+
+
 def verify(directory, manifest):
     if (not isinstance(manifest, dict) or set(manifest) != {'version', 'spec', 'sha256'}
             or type(manifest['version']) is not int or manifest['version'] != 1):
         raise ValueError('unsupported manifest')
     current = snapshot(directory, manifest['spec'])
-    expected = manifest['sha256']
-    if (not isinstance(expected, dict) or expected.keys() != current['sha256'].keys()
-            or not all(isinstance(v, str) and re.fullmatch('[0-9a-f]{64}', v)
-                       for v in expected.values())):
-        raise ValueError('invalid digest map')
-    changed = sorted(k for k, v in current['sha256'].items() if expected[k] != v)
-    return {'context_check': 'changed' if changed else 'match', 'changed': changed,
-            'git_revision_verified': False, 'authority_verified': False,
-            'next_actions_are_proposals': True}
+    return compare_observed(manifest, current['sha256'])
 
 
 def main():

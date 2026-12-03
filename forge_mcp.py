@@ -39,6 +39,12 @@ def make_server(catalog, checks_available=False):
         return catalog.search(source_commit, query, limit)
 
     @server.tool()
+    def compare_skills_manifest(source_commit: str, manifest_json: str) -> dict:
+        """Compare supplied SOURCE.json with pinned expected hashes; not actual installed bytes."""
+        from forge_local_checks import parse
+        return catalog.compare_package(source_commit, parse(manifest_json))
+
+    @server.tool()
     def get_capabilities() -> dict:
         """Report actual server features, not host permissions or approval."""
         return {"source_commit": catalog.commit, "transport": "stdio",
@@ -48,7 +54,7 @@ def make_server(catalog, checks_available=False):
                 "host_authority_verified": False}
 
     if checks_available:
-        from forge_local_checks import blueprint, progress
+        from forge_local_checks import blueprint, progress, handoff, change_impact
 
         @server.tool()
         def validate_blueprint(source_commit: str, candidate_json: str, mode: str,
@@ -61,6 +67,16 @@ def make_server(catalog, checks_available=False):
         def get_progress(source_commit: str, ledger_json: str, revision: str) -> dict:
             """Inspect supplied task ledger; claimed revision is not independently observed."""
             return progress(catalog, source_commit, ledger_json, revision)
+
+        @server.tool()
+        def verify_handoff(source_commit: str, manifest_json: str, observed_json: str) -> dict:
+            """Compare caller-supplied file hashes only; does not access or observe project files."""
+            return handoff(catalog, source_commit, manifest_json, observed_json)
+
+        @server.tool()
+        def check_change_impact(source_commit: str, manifest_json: str, observed_json: str, graph_json: str) -> dict:
+            """Trace declared dependency links using caller-supplied hashes. No project reads."""
+            return change_impact(catalog, source_commit, manifest_json, observed_json, graph_json)
 
     return server
 

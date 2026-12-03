@@ -11,6 +11,11 @@ def impact(directory, manifest, graph, changed_ids=()):
     # The manifest is a previous observation, not an approval or full tree inventory.
     from forge_handoff import verify
     observation = verify(directory, manifest)
+    return impact_observed(manifest, observation, graph, changed_ids)
+
+
+def impact_observed(manifest, observation, graph, changed_ids=()):
+    """Internal pure graph evaluation after handoff digest comparison."""
     if not isinstance(graph, dict) or set(graph) != {'records'} or not isinstance(graph['records'], list):
         raise ValueError('expected graph.records array')
     records = {}

@@ -5,7 +5,8 @@ from forge_json import loads
 
 MAX_INPUT = 128 * 1024
 RUNTIME_FILES = ("forge_local_checks.py", "forge_validate.py", "forge_json.py",
-                 "forge_progress.py", "forge_mcp.py", "forge_sources.py", "forge_catalog.py")
+                 "forge_progress.py", "forge_mcp.py", "forge_sources.py", "forge_catalog.py",
+                 "forge_handoff.py", "forge_impact.py", "forge_integrate.py", "forge_preview.py")
 
 
 def runtime_matches(repo, commit):
@@ -56,3 +57,26 @@ def progress(catalog, commit, ledger_json, revision):
     result = inspect(parse(ledger_json), revision, revision_observed=False)
     return {"source_commit": commit, "project_revision_observed": False,
             "inspection": result, "approval_verified": False}
+
+
+def handoff(catalog, commit, manifest_json, observed_json):
+    from forge_handoff import compare_observed
+    catalog.read(commit, "START.md")
+    manifest, observed = parse(manifest_json), parse(observed_json)
+    result = compare_observed(manifest, observed)
+    return {"source_commit": commit, "input_hashes_supplied": True,
+            "project_files_observed": False, "result": result}
+
+
+def change_impact(catalog, commit, manifest_json, observed_json, graph_json):
+    from forge_handoff import compare_observed
+    from forge_impact import impact_observed
+    catalog.read(commit, "START.md")
+    manifest, observed = parse(manifest_json), parse(observed_json)
+    result = compare_observed(manifest, observed)
+    graph = parse(graph_json)
+    if isinstance(graph, dict) and isinstance(graph.get("records"), list) and len(graph["records"]) > 500:
+        raise ValueError("maximum 500 dependency records")
+    return {"source_commit": commit, "input_hashes_supplied": True,
+            "project_files_observed": False,
+            "result": impact_observed(manifest, result, graph)}
