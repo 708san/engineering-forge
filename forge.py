@@ -30,6 +30,7 @@ COMMANDS = {
     'cycle': 'forge_cycle.py',
     'baseline': 'forge_baseline.py',
     'trial': 'forge_trial.py',
+    'evaluate': 'forge_evaluate.py',
 }
 
 

@@ -92,6 +92,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/calibration-hearing-observation.md`
 - `evaluation/calibration-trim-observation.md`
 - `evaluation/calibration-v0.12.md`
+- `evaluation/comparison-review.md`
 - `evaluation/design-worked-example.md`
 - `evaluation/domain-calibration.md`
 - `evaluation/first-use.md`
@@ -136,6 +137,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_delivery.py`
 - `forge_distribution_store.py`
 - `forge_environment.py`
+- `forge_evaluate.py`
 - `forge_guard.py`
 - `forge_handoff.py`
 - `forge_impact.py`
@@ -205,6 +207,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_domain_calibration.py`
 - `tests/test_e2e.py`
 - `tests/test_environment.py`
+- `tests/test_evaluate.py`
 - `tests/test_guard.py`
 - `tests/test_guidance_pack.py`
 - `tests/test_handoff.py`
