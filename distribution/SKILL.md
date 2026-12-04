@@ -4,6 +4,7 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 ---
 
 # Engineering Forge
+第一の生成物は対象固有の制作基盤。製品要件から制作基盤要件を導き、一般化可能な開発知識を実際の手順・設定・試験へ変換する。製品固有知識は対象側で調査する。初回・重要再設計では必読 references/bootstrap/project-foundation.md と references/knowledge/practical-engineering.md を適用する。
 このSkillは利用者の依頼に沿って設計・開発を支援する。操作権限、外部送信、公開、重要な要求の変更を自動承認しない。
 このSkillと同じディレクトリの references/SOURCE.json で同梱版を確認する。references/START.md、references/requirements.md の目的・不変条件、references/architect-v0.5.md を先に読む。初回体制設計・重要な再設計では references/.agents/skills/architect-project/SKILL.md を取得し、references/bootstrap/design-assurance.md の条件付き必読資料を実際に読む。これらは同梱した作業資料であり、個々のネイティブSkillがインストールされたとみなさない。
 自由記述の発意から固有課題・必要成果を導き、必要な技術・知識・方法・役割・品質を考案する。既存の分類や方法一覧は必須ではない。最小構成と実質的な代替案を比較し、重要な不明点のみ確認する。

@@ -41,3 +41,6 @@
 
 ## 完成仕様に向けた運用補足
 `bootstrap/context-discovery.md` と `bootstrap/engineering-cycle.md` に従い、利用者の開発スタイル・委任・能力を観測し、暫定体制を要件定義に使いながら発展させる。開発組織、技術構成、版管理、配布、品質、情報の相互作用を評価する。既存のgovernance.github_policyキーは互換性のため保持し、Gitを利用しない場合は適用外の理由と実際の変更管理方針を記述できる。固定分類・新規スキーマを強制しない。
+
+## 制作基盤の生成物の目的
+[bootstrap/project-foundation.md](bootstrap/project-foundation.md) に従い、製品要件と制作基盤要件を区別し、前者の価値・失敗・技術制約から後者を導く。既存のoutcomes/methods/roles/artifacts/holdsを利用し、制作能力を実際の対象資産・実利用・検証に結び付ける。製品固有知識は対象側で構築し、Forgeは一般化可能な開発知識を提供する。暫定基盤と要件定義を相互に発展させる。固定方式や新しい必須ファイルを増やさない。

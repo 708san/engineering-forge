@@ -76,6 +76,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `bootstrap/operational-cycle.md`
 - `bootstrap/portable-project.md`
 - `bootstrap/progress.md`
+- `bootstrap/project-foundation.md`
 - `bootstrap/quickstart.md`
 - `bootstrap/records.md`
 - `bootstrap/session.md`
@@ -184,6 +185,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `knowledge/git-strategy.md`
 - `knowledge/integrated-strategy.md`
 - `knowledge/lessons.md`
+- `knowledge/practical-engineering.md`
 - `knowledge/release-and-evaluation.md`
 - `requirements-mcp-runtime.txt`
 - `requirements-mcp.txt`
