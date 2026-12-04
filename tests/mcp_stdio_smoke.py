@@ -30,6 +30,12 @@ async def main():
             assert len(commit) == 40 and not v["current_verified"]
             start = await call("get_start", {"source_commit": commit})
             assert "Engineering Forge" in start["content"]
+            assert "bootstrap/operational-cycle.md" in start["content"]
+            operational = await call("read_resource", {"source_commit": commit, "path":"bootstrap/operational-cycle.md"})
+            assert operational["content"].encode("utf-8") == (ROOT / "bootstrap/operational-cycle.md").read_bytes()
+            catalog = await call("list_resources", {"source_commit": commit})
+            assert any(r["path"] == "bootstrap/operational-cycle.md" and r["core"] and r["sha256"] == operational["sha256"] for r in catalog["references"])
+            print("Common operational guidance verified through MCP protocol")
             refs = await call("list_resources", {"source_commit": commit})
             assert any(x["path"] == "START.md" and x["sha256"] == start["sha256"] for x in refs["references"])
             search = await call("search_knowledge", {"source_commit": commit, "query": "START.md", "limit": 2})

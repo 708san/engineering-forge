@@ -45,6 +45,12 @@ async def main():
                 assert not caps["project_read"] and not caps["project_write"] and not caps["validation_tools"]
                 start = await call("get_start", {"source_commit": pin})
                 assert "Engineering Forge" in start["content"]
+                assert "bootstrap/operational-cycle.md" in start["content"]
+                operational = await call("read_resource", {"source_commit": pin, "path":"bootstrap/operational-cycle.md"})
+                assert operational["content"].encode("utf-8") == (ROOT / "bootstrap/operational-cycle.md").read_bytes()
+                catalog = await call("list_resources", {"source_commit": pin})
+                assert any(r["path"] == "bootstrap/operational-cycle.md" and r["core"] and r["sha256"] == operational["sha256"] for r in catalog["references"])
+                print("Common operational guidance verified through MCP protocol")
                 bad = await session.call_tool("read_resource", {"source_commit": pin, "path": "../secret"})
                 assert bad.isError
                 print("Isolated package-only MCP passed: no checkout, no Git in PATH, seven read-only tools")

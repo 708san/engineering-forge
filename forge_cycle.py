@@ -39,7 +39,7 @@ def ids(values, label):
     return set(values)
 
 
-def inspect(doc):
+def inspect(doc, retained_start=None):
     object_fields(doc, ("capabilities", "start", "close"), "cycle")
     caps = doc["capabilities"]
     object_fields(caps, CAPABILITIES, "capabilities")
@@ -58,6 +58,16 @@ def inspect(doc):
     start_gaps = [k for k in required if not string(s[k], k)]
     check_ids = ids(s["check_ids"], "check_ids")
     impact_ids = ids(s["impact_ids"], "impact_ids")
+    contract_gaps = []
+    if retained_start is not None:
+        object_fields(retained_start, (*required, "check_ids", "impact_ids"), "retained_start")
+        for key in required:
+            string(retained_start[key], key)
+            if retained_start[key] != s[key]:
+                contract_gaps.append("start_changed:" + key)
+        for key, actual in (("check_ids", check_ids), ("impact_ids", impact_ids)):
+            for name in sorted(ids(retained_start[key], key) - actual):
+                contract_gaps.append("start_obligation_removed:" + key + ":" + name)
     close = doc["close"]
     problems, improvements = [], []
     if close is not None:
@@ -96,9 +106,11 @@ def inspect(doc):
             improvements.append("development_system_followup")
     return {"capability_gaps": gaps, "start_gaps": start_gaps,
             "close_gaps": problems, "improvement_followup": improvements,
-            "start_assessment": "review_required" if gaps or start_gaps else "recorded_candidate",
+            "retained_start_compared": retained_start is not None,
+            "start_contract_gaps": contract_gaps,
+            "start_assessment": "review_required" if gaps or start_gaps or contract_gaps else "recorded_candidate",
             "close_assessment": "not_submitted" if close is None else (
-                "review_required" if gaps or start_gaps or problems else "recorded_candidate"),
+                "review_required" if gaps or start_gaps or problems or contract_gaps else "recorded_candidate"),
             "semantic_review_required": True, "evidence_authenticity_verified": False,
             "authority_verified": False, "formal_acceptance_verified": False}
 
@@ -106,9 +118,10 @@ def inspect(doc):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("observation")
+    p.add_argument("--retained-start", help="separately retained original start contract JSON")
     a = p.parse_args()
     try:
-        r = inspect(load(a.observation))
+        r = inspect(load(a.observation), load(a.retained_start) if a.retained_start else None)
         print(json.dumps(r, ensure_ascii=False, indent=2))
     except (OSError, ValueError, TypeError) as exc:
         print("cycle review blocked: " + str(exc), file=sys.stderr)

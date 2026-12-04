@@ -80,3 +80,21 @@ class OperationalCycleTests(unittest.TestCase):
         for entry in ("START.md", "distribution/SKILL.md", "bootstrap/portable-project.md", "bootstrap/engineering-cycle.md"):
             self.assertIn("operational-cycle.md", (ROOT / entry).read_text(encoding="utf-8"))
         self.assertIn("evaluation/operational-parity.md", REFERENCES)
+
+    def test_retained_contract_blocks_silent_removal(self):
+        x = observed()
+        retained = copy.deepcopy(x["start"])
+        x["start"]["check_ids"] = []
+        x["close"]["checks"] = []
+        self.assertEqual(inspect(x)["close_assessment"], "recorded_candidate")
+        r = inspect(x, retained)
+        self.assertTrue(r["retained_start_compared"])
+        self.assertEqual(r["close_assessment"], "review_required")
+        self.assertEqual(r["start_contract_gaps"], ["start_obligation_removed:check_ids:test-1"])
+
+    def test_retained_contract_allows_new_obligations(self):
+        x = observed()
+        retained = copy.deepcopy(x["start"])
+        x["start"]["impact_ids"].append("design-2")
+        x["close"]["impact"].append({"id":"design-2","state":"unchanged","reference":"review-r2"})
+        self.assertEqual(inspect(x, retained)["close_assessment"], "recorded_candidate")
