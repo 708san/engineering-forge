@@ -106,6 +106,9 @@ def archive(meta, data):
 def result(meta, digest):
     return {"bundle_sha256": digest, "artifact_revision": meta["artifact_revision"],
             "project": meta["spec"]["project"], "entrypoint": meta["spec"]["entrypoint"],
+            "forge_commit": meta["spec"]["forge_commit"], "parent_sha256": meta["spec"]["parent_sha256"],
+            "context_paths": meta["spec"]["context_paths"], "artifact_paths": meta["spec"]["artifact_paths"],
+            "next_actions": meta["spec"]["next_actions"], "blockers": meta["spec"]["blockers"],
             "file_count": len(meta["sha256"]), "content_check": "match",
             "approval_verified": False, "execution_verified": False,
             "host_persistence_verified": False, "semantic_review_required": True}
@@ -199,6 +202,7 @@ def compare(old, new, old_digest, new_digest):
             "changed":sorted(p for p in before.keys() & after.keys() if before[p]!=after[p]),
             "artifact_revision_changed":a["artifact_revision"]!=b["artifact_revision"],
             "forge_commit_changed":a["spec"]["forge_commit"]!=b["spec"]["forge_commit"],
+            "metadata_changed":sorted(k for k in FIELDS-{"parent_sha256"} if a["spec"][k]!=b["spec"][k]),
             "approval_verified":False,"execution_verified":False,"semantic_review_required":True}
 
 

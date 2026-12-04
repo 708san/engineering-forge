@@ -134,3 +134,53 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("bootstrap/adaptive-operations.md",CORE)
         for entry in ("START.md","distribution/SKILL.md","bootstrap/portable-project.md","bootstrap/continuity.md"):
             self.assertIn("adaptive-operations.md",(ROOT/entry).read_text())
+
+    def test_metadata_changes_not_hidden(self):
+        a=self.snapshot()
+        spec={**self.spec,"parent_sha256":a["bundle_sha256"],"next_actions":["different"],"blockers":["review"]}
+        p=self.base/"next.zip"
+        b=capture(self.src,spec,p)
+        self.assertEqual(b["next_actions"],["different"])
+        self.assertEqual(b["blockers"],["review"])
+        r=compare(self.old,p,a["bundle_sha256"],b["bundle_sha256"])
+        self.assertEqual(r["changed"],[])
+        self.assertEqual(r["metadata_changed"],["blockers","next_actions"])
+        self.assertFalse(r["approval_verified"])
+
+    def test_local_git_migration_roundtrip(self):
+        from forge_integrate import git
+        spec={**self.spec,"forge_commit":"a"*40}
+        a=capture(self.src,spec,self.old)
+        candidate=self.base/"git-target"
+        info=restore(self.old,candidate,a["bundle_sha256"])
+        self.assertEqual(info["forge_commit"],"a"*40)
+        self.assertEqual(info["next_actions"],["R2"])
+        git(candidate,"init","-q")
+        git(candidate,"config","user.name","Calibration")
+        git(candidate,"config","user.email","calibration@example.invalid")
+        git(candidate,"add",".")
+        git(candidate,"commit","-qm","import selected assets")
+        original=git(candidate,"rev-parse","HEAD").decode().strip()
+        # Explicit new requirement, then new test and implementation.
+        (candidate/"requirements.md").write_text("R2: return 2.")
+        (candidate/"test_app.py").write_text("from app import value\nassert value()==2\n")
+        (candidate/"app.py").write_text("def value(): return 2\n")
+        (candidate/"status.md").write_text("R2 done; review.")
+        git(candidate,"add",".")
+        git(candidate,"commit","-qm","R2")
+        self.assertNotEqual(git(candidate,"rev-parse","HEAD").decode().strip(),original)
+        run=lambda path: subprocess.run([sys.executable,"-E","-s","-B","test_app.py"],
+                            cwd=path,capture_output=True,timeout=15)
+        self.assertEqual(run(candidate).returncode,0)
+        p=self.base/"after-git.zip"
+        spec={**spec,"parent_sha256":a["bundle_sha256"],"next_actions":["review"]}
+        b=capture(candidate,spec,p)
+        r=compare(self.old,p,a["bundle_sha256"],b["bundle_sha256"])
+        self.assertFalse(r["forge_commit_changed"])
+        self.assertEqual(r["metadata_changed"],["next_actions"])
+        restored=self.base/"without-git"
+        restore(p,restored,b["bundle_sha256"])
+        self.assertFalse((restored/".git").exists())
+        self.assertEqual(run(restored).returncode,0)
+        self.assertEqual((self.src/"requirements.md").read_text(),"R1: return 1.")
+        print("Workspace migration calibration: selected assets -> local Git -> selected assets; fixed Forge pin, product tests rerun")
