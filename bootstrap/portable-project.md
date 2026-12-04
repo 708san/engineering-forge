@@ -67,3 +67,5 @@ https://developers.openai.com/cookbook/examples/codex/iterating-development-work
 対象側に固有の専門手順・変更リスク・中心価値の受入・開始/終了時の参照と検証条件を実構築する際は [design-assurance.md](design-assurance.md)。既存資産で満たせるものは再生成しない。形式の少なさではなく必要能力の充足を審査する。
 
 [project-foundation.md](project-foundation.md) の製品要件→制作基盤要件を、対象側の正本・方法・役割・実設定・検査に具体化する。製品固有の知識は対象側で保持し、Forge本体の全資料をコピーしない。既存のblueprintや要求・設計記録を再利用する。
+
+固有の専門方法を対象側のSkillや移植可能な手順に変換する場合は [skill-adapters.md](skill-adapters.md)。AI自身が記述する方法・根拠・反例・試験を既存の設計と結び付ける。対象の開発入口から実際に使う条件を設定し、ファイル生成だけを達成としない。

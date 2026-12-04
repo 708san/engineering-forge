@@ -23,6 +23,7 @@ COMMANDS = {
     'distribution-store': 'forge_distribution_store.py',
     'check-package': 'forge_package_check.py',
     'agents': 'forge_agents.py',
+    'skills': 'forge_skills.py',
     'progress': 'forge_progress.py',
     'records': 'forge_records.py',
     'guard': 'forge_guard.py',

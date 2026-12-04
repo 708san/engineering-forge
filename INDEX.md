@@ -81,6 +81,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `bootstrap/quickstart.md`
 - `bootstrap/records.md`
 - `bootstrap/session.md`
+- `bootstrap/skill-adapters.md`
 - `bootstrap/target-quality.md`
 - `bootstrap/use-cases.md`
 - `bootstrap/workspace-snapshot.md`
@@ -173,6 +174,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_records.py`
 - `forge_release_candidate.py`
 - `forge_session.py`
+- `forge_skills.py`
 - `forge_sources.py`
 - `forge_target_gate.py`
 - `forge_target_kit.py`
@@ -250,6 +252,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_records.py`
 - `tests/test_release_candidate.py`
 - `tests/test_session.py`
+- `tests/test_skill_adapters.py`
 - `tests/test_strategy_calibration.py`
 - `tests/test_target_gate.py`
 - `tests/test_trial.py`
