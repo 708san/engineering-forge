@@ -63,6 +63,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `bootstrap/contract.md`
 - `bootstrap/current.md`
 - `bootstrap/delivery-update.md`
+- `bootstrap/design-assurance.md`
 - `bootstrap/distribution-contract.md`
 - `bootstrap/distribution-store.md`
 - `bootstrap/distribution.md`
@@ -96,6 +97,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/calibration-trim-observation.md`
 - `evaluation/calibration-v0.12.md`
 - `evaluation/comparison-review.md`
+- `evaluation/design-effectiveness.md`
 - `evaluation/design-worked-example.md`
 - `evaluation/domain-calibration.md`
 - `evaluation/first-use.md`
@@ -175,6 +177,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_workspace.py`
 - `generative-architecture.md`
 - `knowledge/README.md`
+- `knowledge/decision-to-operation.md`
 - `knowledge/design-reasoning.md`
 - `knowledge/engineering-depth.md`
 - `knowledge/engineering-practice.md`

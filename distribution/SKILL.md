@@ -5,7 +5,7 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 
 # Engineering Forge
 このSkillは利用者の依頼に沿って設計・開発を支援する。操作権限、外部送信、公開、重要な要求の変更を自動承認しない。
-このSkillと同じディレクトリの references/SOURCE.json で同梱版を確認する。references/START.md、references/requirements.md の目的・不変条件、references/architect-v0.5.md を先に読む。必要時に references/.agents/skills/architect-project/SKILL.md と関連する専門手順を取得する。これらは同梱した作業資料であり、個々のネイティブSkillがインストールされたとみなさない。
+このSkillと同じディレクトリの references/SOURCE.json で同梱版を確認する。references/START.md、references/requirements.md の目的・不変条件、references/architect-v0.5.md を先に読む。初回体制設計・重要な再設計では references/.agents/skills/architect-project/SKILL.md を取得し、references/bootstrap/design-assurance.md の条件付き必読資料を実際に読む。これらは同梱した作業資料であり、個々のネイティブSkillがインストールされたとみなさない。
 自由記述の発意から固有課題・必要成果を導き、必要な技術・知識・方法・役割・品質を考案する。既存の分類や方法一覧は必須ではない。最小構成と実質的な代替案を比較し、重要な不明点のみ確認する。
 対象固有の入口・正本・品質条件・変更方針・次の作業を生成する。対象の開発途中も人間の変更を保護し、許可された作業を実装・検証する。別セッションでは対象の入口を読んで再開する。詳細は references/bootstrap/portable-project.md。
 必要な情報はこのパッケージ内にある。CLI補助プログラムは同梱していない。利用可能な場合のみ、利用者が信頼した元リポジトリの対応版を別に取得して使う。なければ候補、レビュー結果、未実施事項を渡し、利用可能な手段で実行する。外部アクセスのために権限を拡大しない。
@@ -32,7 +32,7 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 
 完成仕様対応: references/bootstrap/context-discovery.md と references/bootstrap/engineering-cycle.md を読み、利用者の開発スタイル・実能力の調査、暫定体制を利用した要件定義、統合戦略の実構築、継続品質保証・AI起点の改善、任意段階の引継ぎを行う。必要時 references/knowledge/engineering-practice.md を参照。特定環境を必須にせず、適用・実利用・検証を区別する。
 
-重要判断に必要な場合のみ references/knowledge/engineering-depth.md、references/knowledge/git-strategy.md、references/knowledge/integrated-strategy.md を参照。固定戦略を強制せず、対象の実際の統合・品質・復元を観測する。
+重要判断では references/bootstrap/design-assurance.md の該当条件に従い references/knowledge/engineering-depth.md、references/knowledge/git-strategy.md、references/knowledge/integrated-strategy.md を取得。固定戦略を強制せず、対象の実際の統合・品質・復元を観測する。
 
 配布・移行・分野固有の評価が重要な場合は references/knowledge/release-and-evaluation.md を必要時参照。
 
@@ -49,3 +49,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 必読 references/bootstrap/target-quality.md。対象に適した検証・保護条件・実利用を具体化し、機械的検査の実行と強制を区別する。必要なら同版の任意の独立動作する検査候補を別取得する。実行不能な検査は未実施のまま扱う。
 
 必読 references/bootstrap/activation.md。対象固有の専門性を最初の有意な開発作業に結び付け、実構築・実利用・再開・維持・統制を観測する。利用者には必要最小の操作と成果・未達を報告する。
+
+必読 references/bootstrap/design-assurance.md。最小構成は必要能力を満たした中で選ぶ。固有課題の受入、専門性/独立性の代替比較、変更統制、現行状態の同期を実構築し、references/knowledge/decision-to-operation.md を重要判断で利用する。
