@@ -23,3 +23,13 @@ class ActivationGuidanceTests(unittest.TestCase):
         text=(ROOT/"evaluation/activation-worked-example.md").read_text(encoding="utf-8")
         self.assertIn("実AI判断と再開を実行したわけではない",text)
         self.assertIn("未知案件",text)
+
+
+    def test_requirement_driven_strategy_wiring(self):
+        strategy = (ROOT / "knowledge/integrated-strategy.md").read_text(encoding="utf-8")
+        activation = (ROOT / "bootstrap/activation.md").read_text(encoding="utf-8")
+        for term in ("要求から開発体制を導く実践", "反例による設計点検", "分野名や技術名の一致"):
+            self.assertIn(term, strategy)
+        self.assertIn("knowledge/integrated-strategy.md", REFERENCES)
+        self.assertIn("../knowledge/integrated-strategy.md", activation)
+        self.assertIn("要求起点の体制実構築点検", activation)
