@@ -88,6 +88,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation.md`
 - `evaluation/acceptance-index.md`
 - `evaluation/acquisition-observation.md`
+- `evaluation/activation-sales-observation.md`
 - `evaluation/activation-worked-example.md`
 - `evaluation/adaptive-quality-calibration.md`
 - `evaluation/calibration-allocation-observation.md`
@@ -106,6 +107,14 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/rubric.json`
 - `evaluation/run-record.md`
 - `evaluation/upper-acceptance.md`
+- `examples/activation-sales/DEVELOP.md`
+- `examples/activation-sales/METHOD.md`
+- `examples/activation-sales/PURPOSE.md`
+- `examples/activation-sales/STATUS.md`
+- `examples/activation-sales/baseline.py`
+- `examples/activation-sales/sales.py`
+- `examples/activation-sales/test_extended.py`
+- `examples/activation-sales/test_sales.py`
 - `examples/calibration-allocation/AGENTS.md`
 - `examples/calibration-allocation/PURPOSE.md`
 - `examples/calibration-allocation/allocation.py`
@@ -194,6 +203,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/mcp_version_parallel_smoke.py`
 - `tests/test_acquisition.py`
 - `tests/test_activation_guidance.py`
+- `tests/test_activation_sales.py`
 - `tests/test_adaptive_quality_calibration.py`
 - `tests/test_agents.py`
 - `tests/test_allocation_calibration.py`

@@ -22,3 +22,5 @@ Gitあり・Gitなしの作業領域、永続資料/指示のある環境、通�
 複数変更と配布経路別の品質比較は [operational-parity.md](operational-parity.md)。同一内容の照合と実際の開発成果の評価を区別する。
 
 初回作業の観測は [../bootstrap/activation.md](../bootstrap/activation.md)。実構築・専門性の実利用・別AI再開・変更後の維持・実効的統制を分ける。[activation-worked-example.md](activation-worked-example.md) は公開された設計例で、未知案件・実行結果ではない。
+
+実作業の限定観測 [activation-sales-observation.md](activation-sales-observation.md)。同一ChatGPT会話で非Gitの合成案件を実際に開発・保存・別領域再取得・追加検証した。実際の別会話の再開・独立評価の条件は未達のまま。

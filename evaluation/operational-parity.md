@@ -31,3 +31,5 @@ OP08 実際のAI実行で配布形態により品質が劣化していないか�
 環境・配布経路・基盤有無を分けた実試行の結果は必要に応じ [comparison-review.md](comparison-review.md) の任意集計で比較。試行の不足、予定条件との差、未確認、重大違反を保持。実際の評価記録を作らずに試験成功としない。
 
 初回の有意な作業・専門性の実利用・再開の品質は [../bootstrap/activation.md](../bootstrap/activation.md) の観測基準に沿う。非Git・Gitの公開設計例は [activation-worked-example.md](activation-worked-example.md)。実AIで実行したことと区別する。
+
+同一会話の非Git実作業自己試行 [activation-sales-observation.md](activation-sales-observation.md) を記録。初回失敗、保護条件維持、別領域の再取得、既存4件と追加2件の実行を観測。事前固定した対照群による比較試験ではない。
