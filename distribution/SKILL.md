@@ -43,3 +43,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 配布元の更新と案件固定版の更新は別。references/bootstrap/delivery-update.md を必要時参照し、取得した版を暗黙変更しない。
 
 必読 references/bootstrap/operational-cycle.md。製品実行手順とは別の開発能力を対象に実構築し、開始・終了・再開・体制改善を既存記録で確認する。補助コマンドの有無に関係なく同じ判定基準を用いる。対象の情報をリモートMCPへ送らない。
+
+必読 references/bootstrap/adaptive-operations.md。導入経路と開発環境を独立に選び、実能力・委任・必要成果から保存・検証・復元・協調の方法を具体化する。Gitなしや環境移行でも同じ品質基準を維持し、実利用の観測を行う。必要なら references/bootstrap/workspace-snapshot.md の手順を利用するが補助コードは別取得、コマンドは必須ではない。

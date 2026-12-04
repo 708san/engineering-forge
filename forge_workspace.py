@@ -1,0 +1,240 @@
+"""Git-free snapshots of explicitly selected assets; no execution or overwrite."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import re
+import stat
+import sys
+import zipfile
+from forge_json import loads
+from forge_handoff import local_file
+from forge_preview import root, check_name, key
+
+META = "WORKSPACE.json"
+MAX_FILES = 500
+MAX_FILE = 8 * 1024 * 1024
+MAX_TOTAL = 32 * 1024 * 1024
+MAX_META = 256 * 1024
+MAX_ZIP = MAX_TOTAL + 2 * 1024 * 1024
+FIELDS = {"project", "forge_commit", "entrypoint", "context_paths", "artifact_paths",
+          "next_actions", "blockers", "parent_sha256"}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encoded(data):
+    return (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def hex_id(value, n):
+    return isinstance(value, str) and re.fullmatch("[0-9a-f]{" + str(n) + "}", value) is not None
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip()) and len(value) <= 4096
+
+
+def validate(spec):
+    if not isinstance(spec, dict) or set(spec) != FIELDS or not text(spec["project"]):
+        raise ValueError("invalid workspace specification")
+    for field, size in [("forge_commit", 40), ("parent_sha256", 64)]:
+        if spec[field] is not None and not hex_id(spec[field], size):
+            raise ValueError("invalid " + field)
+    for field in ("context_paths", "artifact_paths", "next_actions", "blockers"):
+        v = spec[field]
+        if not isinstance(v, list) or len(v) > MAX_FILES or not all(text(x) for x in v):
+            raise ValueError("invalid " + field)
+    names = spec["context_paths"] + spec["artifact_paths"]
+    if (not spec["context_paths"] or not spec["artifact_paths"] or
+            spec["entrypoint"] not in spec["context_paths"] or len(names) > MAX_FILES):
+        raise ValueError("entrypoint, context and artifact paths required")
+    seen, leaves = {}, set()
+    for name in names:
+        p = PurePosixPath(name)
+        if p.is_absolute() or p.as_posix() != name or not p.parts or ".." in p.parts or len(name.encode()) > 512:
+            raise ValueError("unsafe path: " + name)
+        for i, part in enumerate(p.parts):
+            check_name(part)
+            prefix = "/".join(p.parts[:i+1])
+            normalized = key(prefix)
+            if normalized in seen and seen[normalized] != prefix:
+                raise ValueError("ambiguous path")
+            seen[normalized] = prefix
+        normalized = key(name)
+        if normalized in leaves:
+            raise ValueError("duplicate path")
+        leaves.add(normalized)
+    if any("/".join(k.split("/")[:i]) in leaves for k in leaves for i in range(1,len(k.split("/")))):
+        raise ValueError("file/directory collision")
+    return names
+
+
+def bounded_read(path, maximum):
+    p = Path(path)
+    st = p.lstat()
+    if not stat.S_ISREG(st.st_mode) or st.st_size > maximum:
+        raise ValueError("not a bounded regular file")
+    with p.open("rb") as f:
+        data = f.read(maximum + 1)
+    if len(data) > maximum:
+        raise ValueError("file exceeds limit")
+    return data
+
+
+def manifest(spec, data):
+    hashes = {p: sha(b) for p,b in data.items()}
+    return {"format": 1, "spec": spec, "sha256": hashes,
+            "artifact_revision": sha(encoded({p: hashes[p] for p in spec["artifact_paths"]})),
+            "approval_verified": False, "execution_verified": False}
+
+
+def archive(meta, data):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as z:
+        for p,b in sorted({META: encoded(meta), **{"files/"+p:b for p,b in data.items()}}.items()):
+            i = zipfile.ZipInfo(p, (1980,1,1,0,0,0))
+            i.create_system = 3
+            i.external_attr = 0o100644 << 16
+            z.writestr(i,b)
+    return out.getvalue()
+
+
+def result(meta, digest):
+    return {"bundle_sha256": digest, "artifact_revision": meta["artifact_revision"],
+            "project": meta["spec"]["project"], "entrypoint": meta["spec"]["entrypoint"],
+            "file_count": len(meta["sha256"]), "content_check": "match",
+            "approval_verified": False, "execution_verified": False,
+            "host_persistence_verified": False, "semantic_review_required": True}
+
+
+def capture(directory, spec, output):
+    names = validate(spec)
+    base = root(directory)
+    dest = Path(output)
+    if base == dest.resolve() or base in dest.resolve().parents:
+        raise ValueError("snapshot must be outside target")
+    data = {}
+    total = 0
+    for name in names:
+        b = bounded_read(local_file(base, name), MAX_FILE)
+        total += len(b)
+        if total > MAX_TOTAL:
+            raise ValueError("total size limit")
+        data[name] = b
+    meta = manifest(spec,data)
+    if len(encoded(meta)) > MAX_META:
+        raise ValueError("metadata limit")
+    raw = archive(meta,data)
+    if len(raw) > MAX_ZIP:
+        raise ValueError("archive limit")
+    with dest.open("xb") as f:
+        f.write(raw)
+    checked, _ = read_bundle(dest,sha(raw))
+    return result(checked,sha(raw))
+
+
+def read_bundle(path, expected):
+    if not hex_id(expected,64):
+        raise ValueError("trusted expected SHA-256 required")
+    raw = bounded_read(path,MAX_ZIP)
+    if sha(raw) != expected:
+        raise ValueError("bundle digest mismatch")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        items = z.infolist()
+        names = [i.filename for i in items]
+        if len(items)>MAX_FILES+1 or len(names)!=len(set(names)) or META not in names:
+            raise ValueError("invalid archive entries")
+        for i in items:
+            max_size = MAX_META if i.filename==META else MAX_FILE
+            if (i.compress_type!=zipfile.ZIP_STORED or i.file_size!=i.compress_size or
+                    i.file_size>max_size or i.external_attr >> 16 != 0o100644 or i.flag_bits & 1):
+                raise ValueError("unsupported archive member")
+        if sum(i.file_size for i in items if i.filename!=META)>MAX_TOTAL:
+            raise ValueError("total size limit")
+        meta=loads(z.read(META).decode("utf-8"))
+        if not isinstance(meta,dict) or "spec" not in meta:
+            raise ValueError("invalid manifest")
+        selected=validate(meta["spec"])
+        if set(names)!={META,*("files/"+p for p in selected)}:
+            raise ValueError("unexpected archive paths")
+        data={p:z.read("files/"+p) for p in selected}
+        rebuilt=manifest(meta["spec"],data)
+        if encoded(meta)!=encoded(rebuilt) or raw!=archive(rebuilt,data):
+            raise ValueError("manifest or archive content mismatch")
+        return rebuilt,data
+
+
+def verify(path, expected):
+    meta,_=read_bundle(path,expected)
+    return result(meta,expected)
+
+
+def restore(path, directory, expected):
+    meta,data=read_bundle(path,expected)
+    dest=Path(directory)
+    dest.mkdir(mode=0o700,exist_ok=False)
+    for name,b in sorted(data.items()):
+        p=dest / name
+        p.parent.mkdir(parents=True,exist_ok=True)
+        with p.open("xb") as f:
+            f.write(b)
+    for name,b in data.items():
+        if bounded_read(local_file(root(dest),name),MAX_FILE)!=b:
+            raise ValueError("restored content mismatch")
+    return {**result(meta,expected),"restored":True,"directory":str(dest)}
+
+
+def compare(old, new, old_digest, new_digest):
+    a,_=read_bundle(old,old_digest)
+    b,_=read_bundle(new,new_digest)
+    if a["spec"]["project"]!=b["spec"]["project"] or b["spec"]["parent_sha256"]!=old_digest:
+        raise ValueError("project or parent mismatch")
+    before,after=a["sha256"],b["sha256"]
+    return {"project":a["spec"]["project"],"parent_check":"match",
+            "added":sorted(after.keys()-before.keys()),"removed":sorted(before.keys()-after.keys()),
+            "changed":sorted(p for p in before.keys() & after.keys() if before[p]!=after[p]),
+            "artifact_revision_changed":a["artifact_revision"]!=b["artifact_revision"],
+            "forge_commit_changed":a["spec"]["forge_commit"]!=b["spec"]["forge_commit"],
+            "approval_verified":False,"execution_verified":False,"semantic_review_required":True}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    sub=p.add_subparsers(dest="action",required=True)
+    a=sub.add_parser("capture")
+    for name in ("directory","spec","output"):
+        a.add_argument(name)
+    for action in ("verify","restore"):
+        a=sub.add_parser(action)
+        a.add_argument("bundle")
+        if action=="restore":
+            a.add_argument("directory")
+        a.add_argument("--sha256",required=True)
+    a=sub.add_parser("compare")
+    a.add_argument("old")
+    a.add_argument("new")
+    a.add_argument("--old-sha256",required=True)
+    a.add_argument("--new-sha256",required=True)
+    x=p.parse_args()
+    try:
+        if x.action=="capture":
+            r=capture(x.directory,loads(bounded_read(x.spec,MAX_META).decode()),x.output)
+        elif x.action=="verify":
+            r=verify(x.bundle,x.sha256)
+        elif x.action=="restore":
+            r=restore(x.bundle,x.directory,x.sha256)
+        else:
+            r=compare(x.old,x.new,x.old_sha256,x.new_sha256)
+        print(json.dumps(r,ensure_ascii=False,indent=2))
+        return 0
+    except (OSError,ValueError,TypeError,RecursionError,zipfile.BadZipFile) as exc:
+        print("workspace blocked: "+str(exc),file=sys.stderr)
+        return 1
+
+
+if __name__=="__main__":
+    sys.exit(main())

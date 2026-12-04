@@ -9,7 +9,7 @@
 取得経路は [bootstrap/acquisition.md](bootstrap/acquisition.md)。Gitを優先し、連携なしの場合は認証不要のWeb取得を試す。版の固定と必要資料の取得を別々に確認する。構成は [INDEX.md](INDEX.md) または固定版のtreeから探索する。
 1. 共通利用URL https://github.com/708san/engineering-forge/tree/current を渡されたら、currentの完全なコミットを取得し、そのコミットを固定して本書と必要資料を読む。利用者に版指定を要求しない。明示された旧タグ・コミットは尊重する。取得不能なら利用可能な資料を求め、mainや開発中の版に黙って切り替えない。取得した版を対象側に記録する。詳細は bootstrap/current.md。
 2. `requirements.md` の目的・不変条件、`architect-v0.5.md`、`.agents/skills/architect-project/SKILL.md` を読む。同梱版の場合は同じ相対位置の references 内を読む。関連Skill・詳細は必要時だけ取得する。
-3. 発意（許可範囲の原文と解釈を区別）、既存資産、環境能力、実際の操作権限、未決定事項を確認する。製品の固定分類やエージェント数から始めない。環境名ではなく実際の能力から方法を選ぶ。`bootstrap/context-discovery.md` と `bootstrap/continuity.md` を読み、既知情報・実能力・開発スタイル・委任を調査し、重要な不足だけ質問する。品質水準を維持する永続化・再開を設計する。
+3. 発意（許可範囲の原文と解釈を区別）、既存資産、環境能力、実際の操作権限、未決定事項を確認する。製品の固定分類やエージェント数から始めない。環境名ではなく実際の能力から方法を選ぶ。`bootstrap/context-discovery.md` と `bootstrap/continuity.md` を読み、既知情報・実能力・開発スタイル・委任を調査し、重要な不足だけ質問する。品質水準を維持する永続化・再開を設計する。必読の `bootstrap/adaptive-operations.md` に従い、導入経路と運用環境を独立に扱い、実能力に基づく開発体制を構築・実測する。
 
 ## 設計から開発へ
 - `bootstrap/operational-cycle.md` と `bootstrap/engineering-cycle.md` を読み、開発体制の実構築・開始/終了・継続改善を対象側の入口に具体化する。製品の実行手順を開発体制と混同しない。暫定体制を要件定義に活用しながら、方法・組織・アーキテクチャ・変更管理・配布・品質・情報管理を一体設計する。必要な設定・コード・テストを許可範囲で構築し実利用する。

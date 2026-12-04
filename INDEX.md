@@ -54,6 +54,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `audit/preview-v0.18.md`
 - `bootstrap/acquisition.md`
 - `bootstrap/adaptation.md`
+- `bootstrap/adaptive-operations.md`
 - `bootstrap/agent-adapters.md`
 - `bootstrap/change-impact.md`
 - `bootstrap/context-discovery.md`
@@ -77,6 +78,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `bootstrap/records.md`
 - `bootstrap/session.md`
 - `bootstrap/use-cases.md`
+- `bootstrap/workspace-snapshot.md`
 - `detail.md`
 - `distribution/SKILL.md`
 - `distribution/plugin.json`
@@ -152,6 +154,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_sources.py`
 - `forge_trial.py`
 - `forge_validate.py`
+- `forge_workspace.py`
 - `generative-architecture.md`
 - `knowledge/README.md`
 - `knowledge/design-reasoning.md`
@@ -217,4 +220,5 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_trial.py`
 - `tests/test_usage_docs.py`
 - `tests/test_validate.py`
+- `tests/test_workspace.py`
 - `tools/probe_anonymous_access.py`

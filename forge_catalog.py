@@ -8,7 +8,7 @@ MAX_FILE = 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 CORE = ("START.md", "requirements.md", "architect-v0.5.md",
         ".agents/skills/architect-project/SKILL.md", "bootstrap/context-discovery.md",
-        "bootstrap/continuity.md", "bootstrap/engineering-cycle.md", "bootstrap/operational-cycle.md",
+        "bootstrap/continuity.md", "bootstrap/adaptive-operations.md", "bootstrap/engineering-cycle.md", "bootstrap/operational-cycle.md",
         "bootstrap/contract.md", "bootstrap/portable-project.md")
 
 

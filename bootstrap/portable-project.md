@@ -59,3 +59,5 @@ https://developers.openai.com/cookbook/examples/codex/iterating-development-work
 任意段階で context-discovery.md と engineering-cycle.md に基づき、開発スタイル・実能力を確認し、暫定体制と要件定義を相互に発展させる。既存資産は必要差分のみ。対象の開発戦略と工学的知識、実設定・テスト、品質・改善・引継ぎを一体として構築する。通常の作業で関連する開発指示・専門性・品質を実利用する。別環境では製品資産と開発基盤資産を引継ぎ、権限と証跡を再確認する。
 
 対象側の開発入口へ [operational-cycle.md](operational-cycle.md) の必要部分を具体化する。製品の実行指示と開発指示を区別し、初期の設計だけでなく実作業・終了点検・再開を試す。既存記録を再利用し、全資料のコピーや固定形式を要求しない。
+
+[adaptive-operations.md](adaptive-operations.md) に従い、初回導入経路と対象の運用を分離。実能力の観測から実現方法・保存・品質統制を構築し、Gitなし・複数環境・途中移行も対象側で必要資産を維持する。
