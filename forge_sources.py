@@ -8,7 +8,7 @@ def git(repo, *args):
 
 # Curated public foundation assets only; no project contents, history or local secrets.
 REFERENCES = (
-    'README.md', 'USAGE.md', 'bootstrap/distribution-contract.md', 'bootstrap/mcp-local.md', 'bootstrap/mcp-http.md', 'bootstrap/delivery-update.md', 'INDEX.md', 'bootstrap/acquisition.md', 'evaluation/acquisition-observation.md', 'RELEASE.md', 'START.md', 'OPERATE.md', 'bootstrap/feedback.md', 'bootstrap/use-cases.md', 'bootstrap/current.md', 'bootstrap/continuity.md', 'bootstrap/context-discovery.md', 'bootstrap/engineering-cycle.md', 'requirements.md', 'detail.md',
+    'README.md', 'USAGE.md', 'bootstrap/distribution-contract.md', 'bootstrap/mcp-local.md', 'bootstrap/mcp-http.md', 'bootstrap/delivery-update.md', 'bootstrap/distribution-store.md', 'INDEX.md', 'bootstrap/acquisition.md', 'evaluation/acquisition-observation.md', 'RELEASE.md', 'START.md', 'OPERATE.md', 'bootstrap/feedback.md', 'bootstrap/use-cases.md', 'bootstrap/current.md', 'bootstrap/continuity.md', 'bootstrap/context-discovery.md', 'bootstrap/engineering-cycle.md', 'requirements.md', 'detail.md',
     'architect-v0.5.md', 'generative-architecture.md', 'evaluation.md',
     'evaluation-v0.5.md', 'bootstrap/contract.md', 'bootstrap/portable-project.md',
     'bootstrap/quickstart.md', 'bootstrap/handoff.md', 'bootstrap/integration.md',
