@@ -106,6 +106,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/domain-calibration.md`
 - `evaluation/first-use.md`
 - `evaluation/foundation-calibration.md`
+- `evaluation/foundation-design-audit-observation.md`
 - `evaluation/foundation-design-audit.md`
 - `evaluation/operational-parity.md`
 - `evaluation/operational-readiness.md`
@@ -136,6 +137,10 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `examples/calibration-trim/AGENTS.md`
 - `examples/calibration-trim/test_trim.py`
 - `examples/calibration-trim/trim.py`
+- `examples/foundation-shared-service/DEVELOP.md`
+- `examples/foundation-shared-service/METHOD.md`
+- `examples/foundation-shared-service/service.py`
+- `examples/foundation-shared-service/test_service.py`
 - `examples/portable-candidate/README.md`
 - `examples/portable-candidate/baseline.example.json`
 - `examples/portable-candidate/blueprint.json`
@@ -237,6 +242,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_environment.py`
 - `tests/test_evaluate.py`
 - `tests/test_foundation_calibration.py`
+- `tests/test_foundation_design_audit.py`
 - `tests/test_foundation_local.py`
 - `tests/test_foundation_review.py`
 - `tests/test_guard.py`
