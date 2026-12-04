@@ -35,3 +35,7 @@ preview.3。これは方法の選択肢を広げるための資料で、固定�
 - Carnegie Mellon SEI, The Architecture Tradeoff Analysis Method: https://sei.cmu.edu/library/the-architecture-tradeoff-analysis-method/ 。ATAM（アーキテクチャの品質特性間のトレードオフ分析手法）の品質間相互作用を参照。正式なATAM評価を実施したわけではない。
 - OpenAI Build skills: https://learn.chatgpt.com/docs/build-skills および Customization: https://learn.chatgpt.com/docs/customization/overview 。必要時読込とリポジトリ内の持続的指示の区別。実際のChatGPT/Codexの読込・権限は別途確認する。
 この文書は上記資料を参考にしたForge向けの設計判断であり、それらの組織による認証や、Forgeの性能向上の実証ではない。
+
+## 6. 要求間の競合を解く
+まず明示された必須条件、委任内の選好、未確定仮説を分ける。品質を測る状況・入力・閾値・対象版を揃え、実現不能と未検証を区別する。必須条件を満たさない候補は比較対象から除外または試行に限定し、他の品質の高得点で相殺しない。複数候補が残る場合は各選好の改善と悪化を比較し、どの尺度でも劣る候補を優先しない。尺度の異なる値を根拠なく加算しない。
+競合は設計変更、適用範囲の分離、処理の順序、情報更新・失効、段階的公開などで解消できる場合がある。具体的な因果と反例を示す。例えばキャッシュで高速化する場合は権限撤回の反映時点を守る必要がある。失効の契約・異常時の動作・回帰試験を開発体制に含める。測定で決まらない価値判断は利用者に委ね、許可内の独立作業は進める。閾値や優先順位を変更する場合は既存変更統制を使う。

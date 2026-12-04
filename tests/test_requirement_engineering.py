@@ -68,3 +68,29 @@ class RequirementEngineeringCalibration(unittest.TestCase):
             preserve_transform(self.source, self.destination, broken, bool)
         self.assertEqual(self.source.read_bytes(), b"original")
         self.assertFalse(self.destination.exists())
+
+
+class QualityConflictCalibration(unittest.TestCase):
+    def test_cached_allow_becomes_stale_after_revocation(self):
+        permissions = {'alice': True}
+        cached = permissions['alice']
+        permissions['alice'] = False
+        self.assertTrue(cached)
+        self.assertFalse(permissions['alice'])
+
+    def test_revision_bound_cache_rechecks_after_revocation(self):
+        permissions = {'alice': True}
+        revision = 0
+        cache = {}
+
+        def allowed(user):
+            key = (user, revision)
+            if key not in cache:
+                cache[key] = permissions.get(user, False)
+            return cache[key]
+
+        self.assertTrue(allowed('alice'))
+        permissions['alice'] = False
+        revision += 1
+        self.assertFalse(allowed('alice'))
+        self.assertFalse(allowed('unknown'))
