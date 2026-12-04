@@ -19,7 +19,7 @@ def build(repo, ref='HEAD'):
     manifest = json.loads(blobs['distribution/plugin.json'])
     if (manifest.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
             or manifest.get('name') != 'engineering-forge'
-            or not re.fullmatch(r'\d+\.\d+\.\d+', manifest.get('version', ''))
+            or not re.fullmatch(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-preview\.[1-9][0-9]*)?', manifest.get('version', ''))
             or set(manifest) != {'$schema', 'name', 'version', 'description'}):
         raise ValueError('unexpected skill-only plugin manifest')
     if not blobs['distribution/SKILL.md'].startswith(b'---\nname: engineering-forge\n'):

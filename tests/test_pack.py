@@ -70,3 +70,22 @@ class PackTests(unittest.TestCase):
     def test_invalid_ref(self):
         with self.assertRaises(ValueError):
             build(self.repo, '--help')
+
+    def test_version_format_stable_and_preview_only(self):
+        path = self.repo / 'distribution/plugin.json'
+        manifest = json.loads(path.read_text())
+        for version, expected in [('0.18.0', True), ('0.18.0-preview.12', True),
+                                  ('0.18.0-preview.01', False), ('0.18.0-preview.0', False),
+                                  ('0.18.0-unknown', False), ('0.18.0-preview.12/extra', False)]:
+            with self.subTest(version=version):
+                manifest['version'] = version
+                path.write_text(json.dumps(manifest))
+                git(self.repo, 'add', 'distribution/plugin.json')
+                git(self.repo, 'commit', '-qm', 'version fixture')
+                if expected:
+                    raw, _ = build(self.repo)
+                    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                        self.assertEqual(json.loads(z.read('plugin.json'))['version'], version)
+                else:
+                    with self.assertRaises(ValueError):
+                        build(self.repo)
