@@ -1,4 +1,4 @@
-# 初めて使う（v0.18.0-preview.9）
+# 初めて使う（v0.18.0-preview.13）
 [利用マニュアル・4つの利用場面別の具体的な指示例](../USAGE.md) を参照。
 ## ChatGPTでもCodexでも同じ
 人間が入力するのは基本的に構想・希望・許可範囲だけ。例えば:
@@ -39,3 +39,5 @@ URLを毎回渡さずに済む任意のskill-onlyプラグイン候補も用意�
 [continuity.md](continuity.md) に従い、保存・参照・更新能力から適切な方法を選ぶ。自動保存できなければ登録可能な資料と最小操作を案内する。Gitなしでも版識別・復元・品質検証を設計する。
 
 初回・途中導入・再開では [context-discovery.md](context-discovery.md) と [engineering-cycle.md](engineering-cycle.md) を参照し、利用者の意向・スタイル・実能力を確認して実構築・継続品質・自律改善を設計する。特定環境は例であり必須ではない。
+
+初回導入後は [activation.md](activation.md) に従い実際の固有方法・成果・検証・保存先・再開可否を確認する。導入経路と開発環境は独立に選ぶ。非Git環境も同じ品質条件を用い、必要に応じて [workspace-snapshot.md](workspace-snapshot.md) の補助を使う。
