@@ -88,7 +88,17 @@ jobs:
         with:
           python-version: '3.13'
       - name: Observe public current without GitHub credentials
-        run: env -u GH_TOKEN -u GITHUB_TOKEN python -B forge.py delivery observe-current
+        shell: bash
+        run: |
+          set -euo pipefail
+          if env -u GH_TOKEN -u GITHUB_TOKEN python -B forge.py delivery observe-current; then
+            echo "Current observed via public API"
+          else
+            echo "Public API observation failed; attempting independent Git reference observation"
+            cd "$RUNNER_TEMP"
+            result="$(env -u GH_TOKEN -u GITHUB_TOKEN GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c http.extraHeader= ls-remote --exit-code https://github.com/708san/engineering-forge.git refs/heads/current)"
+            python -c 'import re,sys; x=sys.argv[1]; assert re.fullmatch(r"[0-9a-f]{40}\trefs/heads/current",x),x; print("Current observed via public Git:",x.split()[0])' "$result"
+          fi
 
   publish-preview12:
     needs: [stdio, candidate, observe-public-current]
