@@ -21,3 +21,5 @@ description: 未知の技術・専門領域・規格・開発手法について�
 
 ## 実運用前強化: 判断と実測
 主要領域の見落としは `../../../knowledge/engineering-depth.md` を参考にし、個別の判断に必要な一次資料・反証・版を調査する。資料の網羅性と実践上の妥当性を分離。
+
+`../../../bootstrap/project-foundation.md` と `../../../knowledge/practical-engineering.md` の境界に従い、開発に関する一般知見はForgeから取得し、製品固有の知識は対象側で調査・保存して専門手順と受入に反映する。固有知識をForge本体へ持ち帰らない。

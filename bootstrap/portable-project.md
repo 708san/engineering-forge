@@ -65,3 +65,5 @@ https://developers.openai.com/cookbook/examples/codex/iterating-development-work
 [activation.md](activation.md) に従い、有意な初回作業・固有課題と専門知識の実利用・実構築・保存・別セッションでの再開・統制を区別して観測する。環境適応を理由に専門性を省かず、固定構成や追加操作を強制しない。
 
 対象側に固有の専門手順・変更リスク・中心価値の受入・開始/終了時の参照と検証条件を実構築する際は [design-assurance.md](design-assurance.md)。既存資産で満たせるものは再生成しない。形式の少なさではなく必要能力の充足を審査する。
+
+[project-foundation.md](project-foundation.md) の製品要件→制作基盤要件を、対象側の正本・方法・役割・実設定・検査に具体化する。製品固有の知識は対象側で保持し、Forge本体の全資料をコピーしない。既存のblueprintや要求・設計記録を再利用する。

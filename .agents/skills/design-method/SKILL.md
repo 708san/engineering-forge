@@ -26,3 +26,5 @@ description: 必要成果に合わせて開発方法・評価方法・成果物�
 `../../../bootstrap/activation.md` の固有課題→専門知識・代替→判断→検証のつながりを実際の作業で観測する。製品の専門知識と開発時の方法を区別する。
 
 `../../../bootstrap/design-assurance.md` と `../../../knowledge/decision-to-operation.md` を参照し、製品の中心価値を直接観測する受入と単体試験を区別。重要な技術不確実性から試行順序を決める。検証不能なら代替試験と保留範囲を具体化し、専門手順を実作業に接続する。
+
+`../../../bootstrap/project-foundation.md` と `../../../knowledge/practical-engineering.md` から製品要件に必要な制作基盤能力を導き、既存の工学手法と新規方法を比較する。方法の選択と対象側での実利用・受入を関連付ける。

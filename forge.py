@@ -28,6 +28,7 @@ COMMANDS = {
     'guard': 'forge_guard.py',
     'session': 'forge_session.py',
     'cycle': 'forge_cycle.py',
+    'foundation-review': 'forge_foundation.py',
     'baseline': 'forge_baseline.py',
     'trial': 'forge_trial.py',
     'evaluate': 'forge_evaluate.py',
