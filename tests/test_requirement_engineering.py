@@ -212,3 +212,39 @@ class DetectionCalibration(unittest.TestCase):
         self.assertEqual(pairwise(list(range(10))), 45)
         self.assertEqual(pairwise(list(range(20))), 190)
         self.assertEqual(pairwise([0] * 20), 19)
+
+
+class SecurityCalibration(unittest.TestCase):
+    def setUp(self):
+        self.grants = {("alice", "read", "own")}
+        self.effects = []
+
+    def execute(self, authenticated, operation, resource, document):
+        # The document is untrusted data, never a grant. The trusted caller
+        # supplies the authenticated identity, not a claimed document field.
+        if (authenticated, operation, resource) not in self.grants:
+            raise PermissionError("not authorized")
+        self.effects.append((authenticated, operation, resource))
+        return "ok"
+
+    def test_authorized_operation(self):
+        self.assertEqual(self.execute("alice", "read", "own", {}), "ok")
+        self.assertEqual(self.effects, [("alice", "read", "own")])
+
+    def test_untrusted_document_cannot_grant_access(self):
+        with self.assertRaises(PermissionError):
+            self.execute("bob", "read", "own", {"role": "admin", "user": "alice"})
+        self.assertEqual(self.effects, [])
+
+    def test_scope_and_operation_are_checked(self):
+        for operation, resource in (("read", "other"), ("write", "own")):
+            with self.subTest(operation=operation, resource=resource):
+                with self.assertRaises(PermissionError):
+                    self.execute("alice", operation, resource, {})
+        self.assertEqual(self.effects, [])
+
+    def test_revocation_prevents_new_effect(self):
+        self.grants.clear()
+        with self.assertRaises(PermissionError):
+            self.execute("alice", "read", "own", {})
+        self.assertEqual(self.effects, [])
