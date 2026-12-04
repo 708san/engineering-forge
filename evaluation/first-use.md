@@ -20,3 +20,5 @@ Gitあり・Gitなしの作業領域、永続資料/指示のある環境、通�
 完成仕様の追加観測は upper-acceptance.md。初回利用ではユーザーの開発スタイルと委任を反映し、実際に要件定義・実構築・継続検証で固有体制を使ったか観測する。引継ぎでは製品資産と開発基盤資産の双方、AI起点の明確なミスの修正、保護変更の保留、旧証跡の再評価を確認する。環境・ホスト名は試験条件であり固定ルーティングではない。
 
 複数変更と配布経路別の品質比較は [operational-parity.md](operational-parity.md)。同一内容の照合と実際の開発成果の評価を区別する。
+
+初回作業の観測は [../bootstrap/activation.md](../bootstrap/activation.md)。実構築・専門性の実利用・別AI再開・変更後の維持・実効的統制を分ける。[activation-worked-example.md](activation-worked-example.md) は公開された設計例で、未知案件・実行結果ではない。

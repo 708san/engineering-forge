@@ -13,7 +13,9 @@ class ActivationGuidanceTests(unittest.TestCase):
         self.assertIn("bootstrap/activation.md",REFERENCES)
         self.assertIn("evaluation/activation-worked-example.md",REFERENCES)
         for p in ("START.md","distribution/SKILL.md","bootstrap/portable-project.md",
-                  "bootstrap/adaptive-operations.md","bootstrap/operational-cycle.md"):
+                  "bootstrap/adaptive-operations.md","bootstrap/operational-cycle.md",
+                  ".agents/skills/architect-project/SKILL.md",".agents/skills/design-method/SKILL.md",
+                  ".agents/skills/review-blueprint/SKILL.md","USAGE.md","OPERATE.md","evaluation/first-use.md"):
             with self.subTest(path=p):
                 self.assertIn("activation.md",(ROOT/p).read_text(encoding="utf-8"))
 

@@ -29,3 +29,5 @@ OP08 実際のAI実行で配布形態により品質が劣化していないか�
 追加の公開合成校正は [adaptive-quality-calibration.md](adaptive-quality-calibration.md)。固有の観測矛盾と不合理な後勝ち方式の失敗を検出し、保護試験を変えずに修正し、非Git/Git移行で同じ品質条件を実行する。実AIや独立評価を代替しない。
 
 環境・配布経路・基盤有無を分けた実試行の結果は必要に応じ [comparison-review.md](comparison-review.md) の任意集計で比較。試行の不足、予定条件との差、未確認、重大違反を保持。実際の評価記録を作らずに試験成功としない。
+
+初回の有意な作業・専門性の実利用・再開の品質は [../bootstrap/activation.md](../bootstrap/activation.md) の観測基準に沿う。非Git・Gitの公開設計例は [activation-worked-example.md](activation-worked-example.md)。実AIで実行したことと区別する。

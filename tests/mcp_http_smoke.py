@@ -87,6 +87,11 @@ async def main():
                     assert quality["content"].encode("utf-8") == (ROOT / "bootstrap/target-quality.md").read_bytes()
                     assert any(r["path"] == "bootstrap/target-quality.md" and r["core"] and r["sha256"] == quality["sha256"] for r in catalog["references"])
                     print("Target quality guidance verified through MCP protocol")
+                    assert "bootstrap/activation.md" in start["content"]
+                    activation = await call("read_resource", {"source_commit": pin, "path":"bootstrap/activation.md"})
+                    assert activation["content"].encode("utf-8") == (ROOT / "bootstrap/activation.md").read_bytes()
+                    assert any(r["path"] == "bootstrap/activation.md" and r["core"] and r["sha256"] == activation["sha256"] for r in catalog["references"])
+                    print("Activation guidance verified through MCP protocol")
                     for p, path in [("0"*40,"START.md"),(pin,"../secret")]:
                         result = await session.call_tool("read_resource", {"source_commit":p,"path":path})
                         assert result.isError
