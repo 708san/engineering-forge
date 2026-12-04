@@ -171,3 +171,44 @@ class FailureCalibration(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             bounded(unavailable, 3)
         self.assertEqual(len(attempts), 3)
+
+
+class DetectionCalibration(unittest.TestCase):
+    @staticmethod
+    def reference(values):
+        return sum(1 for i, x in enumerate(values) if x not in values[:i])
+
+    @staticmethod
+    def contract(implementation):
+        # Explicit requirement: count distinct values including zero and negatives.
+        cases = [([], 0), ([0], 1), ([1, 1, 2], 2), ([-1, 0, -1], 2)]
+        return [label for label, (values, expected) in enumerate(cases)
+                if implementation(values) != expected]
+
+    def test_normal_and_defective_implementations(self):
+        correct = lambda values: len(set(values))
+        self.assertEqual(self.contract(correct), [])
+        self.assertEqual(self.contract(len), [2, 3])
+        self.assertEqual(self.contract(lambda values: len(set(filter(bool, values)))), [1, 3])
+
+    def test_exhaustive_small_reference_and_permutation(self):
+        from itertools import product
+        for size in range(6):
+            for values in product((-1, 0, 1), repeat=size):
+                with self.subTest(values=values):
+                    expected = self.reference(values)
+                    self.assertEqual(len(set(values)), expected)
+                    self.assertEqual(len(set(reversed(values))), expected)
+
+    def test_operation_count_not_latency(self):
+        def pairwise(values):
+            comparisons = 0
+            for i, item in enumerate(values):
+                for previous in values[:i]:
+                    comparisons += 1
+                    if previous == item:
+                        break
+            return comparisons
+        self.assertEqual(pairwise(list(range(10))), 45)
+        self.assertEqual(pairwise(list(range(20))), 190)
+        self.assertEqual(pairwise([0] * 20), 19)
