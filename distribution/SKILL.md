@@ -47,3 +47,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 必読 references/bootstrap/adaptive-operations.md。導入経路と開発環境を独立に選び、実能力・委任・必要成果から保存・検証・復元・協調の方法を具体化する。Gitなしや環境移行でも同じ品質基準を維持し、実利用の観測を行う。必要なら references/bootstrap/workspace-snapshot.md の手順を利用するが補助コードは別取得、コマンドは必須ではない。
 
 必読 references/bootstrap/target-quality.md。対象に適した検証・保護条件・実利用を具体化し、機械的検査の実行と強制を区別する。必要なら同版の任意の独立動作する検査候補を別取得する。実行不能な検査は未実施のまま扱う。
+
+必読 references/bootstrap/activation.md。対象固有の専門性を最初の有意な開発作業に結び付け、実構築・実利用・再開・維持・統制を観測する。利用者には必要最小の操作と成果・未達を報告する。

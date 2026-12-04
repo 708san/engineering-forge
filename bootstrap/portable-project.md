@@ -61,3 +61,5 @@ https://developers.openai.com/cookbook/examples/codex/iterating-development-work
 対象側の開発入口へ [operational-cycle.md](operational-cycle.md) の必要部分を具体化する。製品の実行指示と開発指示を区別し、初期の設計だけでなく実作業・終了点検・再開を試す。既存記録を再利用し、全資料のコピーや固定形式を要求しない。
 
 [adaptive-operations.md](adaptive-operations.md) に従い、初回導入経路と対象の運用を分離。実能力の観測から実現方法・保存・品質統制を構築し、Gitなし・複数環境・途中移行も対象側で必要資産を維持する。
+
+[activation.md](activation.md) に従い、有意な初回作業・固有課題と専門知識の実利用・実構築・保存・別セッションでの再開・統制を区別して観測する。環境適応を理由に専門性を省かず、固定構成や追加操作を強制しない。
