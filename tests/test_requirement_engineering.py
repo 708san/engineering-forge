@@ -121,3 +121,53 @@ class EvolutionCalibration(unittest.TestCase):
         self.assertFalse(update(second))
         self.assertTrue(update(state['revision']))
         self.assertEqual(state['value'], 2)
+
+
+class FailureCalibration(unittest.TestCase):
+    def test_lost_response_can_duplicate_side_effect(self):
+        events = []
+        def submit():
+            events.append("created")
+            raise TimeoutError("response lost")
+        for _ in range(2):
+            with self.assertRaises(TimeoutError):
+                submit()
+        self.assertEqual(len(events), 2)
+
+    def test_transactional_local_deduplication_after_lost_response(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.sqlite"
+            def submit(key, payload):
+                with sqlite3.connect(path) as conn:
+                    conn.execute("CREATE TABLE IF NOT EXISTS effects (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+                    conn.execute("INSERT OR IGNORE INTO effects VALUES (?, ?)", (key, payload))
+                    saved = conn.execute("SELECT payload FROM effects WHERE id=?", (key,)).fetchone()[0]
+                    if saved != payload:
+                        raise ValueError("same ID, different intent")
+                    return saved
+            # Commit succeeds before the caller loses the response.
+            with self.assertRaises(TimeoutError):
+                submit("op1", "value")
+                raise TimeoutError("response lost")
+            self.assertEqual(submit("op1", "value"), "value")
+            with self.assertRaises(ValueError):
+                submit("op1", "different")
+            with sqlite3.connect(path) as conn:
+                self.assertEqual(conn.execute("SELECT * FROM effects").fetchall(), [("op1", "value")])
+
+    def test_bounded_retry_stops_on_persistent_failure(self):
+        attempts = []
+        def unavailable():
+            attempts.append(1)
+            raise TimeoutError("unavailable")
+        def bounded(operation, maximum):
+            for index in range(maximum):
+                try:
+                    return operation()
+                except TimeoutError:
+                    if index + 1 == maximum:
+                        raise
+        with self.assertRaises(TimeoutError):
+            bounded(unavailable, 3)
+        self.assertEqual(len(attempts), 3)
