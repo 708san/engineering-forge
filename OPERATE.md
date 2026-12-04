@@ -27,3 +27,5 @@ v0.18.0-preview.9（実運用評価版）。重点試用対象はChatGPTとCodex
 保存・更新・再取得・実利用を区別する運用は [bootstrap/continuity.md](bootstrap/continuity.md)。保存不能なら登録可能な資産と最小操作を案内する。会話だけで永続化済みとしない。Gitなしでも品質水準と人間の変更を保持する。
 
 利用者の開発スタイル・環境の調査、実構築・品質・改善は [bootstrap/context-discovery.md](bootstrap/context-discovery.md) と [bootstrap/engineering-cycle.md](bootstrap/engineering-cycle.md)。
+
+日常の開発の実効性は [bootstrap/operational-cycle.md](bootstrap/operational-cycle.md) に従い、対象側で関連する能力の実利用、開始時の取得、終了時の設計・証跡同期、再開情報、体制改善を点検する。ユーザーの指示は従来通り自然言語だけでよい。

@@ -14,7 +14,8 @@ def make_server(catalog, checks_available=False, *, transport='stdio', port=8765
         "host": "127.0.0.1", "port": port, "stateless_http": True, "json_response": True}
     server = FastMCP("engineering-forge", **options, instructions=(
         "Call get_version then get_start; pin that source_commit for all reads. "
-        "Read the required core documents. This is a local snapshot, not verified current. "
+        "Use list_resources and read the required core documents, including bootstrap/operational-cycle.md. "
+        "This is a pinned snapshot, not verified current. "
         "Use Forge only when requested; no tool grants project authority."))
 
     @server.tool()

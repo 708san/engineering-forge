@@ -70,6 +70,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `bootstrap/integration.md`
 - `bootstrap/mcp-http.md`
 - `bootstrap/mcp-local.md`
+- `bootstrap/operational-cycle.md`
 - `bootstrap/portable-project.md`
 - `bootstrap/progress.md`
 - `bootstrap/quickstart.md`
@@ -90,6 +91,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/design-worked-example.md`
 - `evaluation/domain-calibration.md`
 - `evaluation/first-use.md`
+- `evaluation/operational-parity.md`
 - `evaluation/operational-readiness.md`
 - `evaluation/pre-operation-coverage.md`
 - `evaluation/release-readiness.md`
@@ -125,6 +127,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_agents.py`
 - `forge_baseline.py`
 - `forge_catalog.py`
+- `forge_cycle.py`
 - `forge_delivery.py`
 - `forge_distribution_store.py`
 - `forge_guard.py`
@@ -196,6 +199,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_json.py`
 - `tests/test_local_checks.py`
 - `tests/test_mcp_http.py`
+- `tests/test_operational_cycle.py`
 - `tests/test_pack.py`
 - `tests/test_package_check.py`
 - `tests/test_pre_operation_guidance.py`

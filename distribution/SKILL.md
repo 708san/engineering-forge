@@ -41,3 +41,5 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 同版の任意MCPに compare_skills_manifest がある場合は SOURCE.json を渡して期待ハッシュを照合できる。対象プロジェクトの内容ではなくForge同梱の出所情報のみ。合格はインストール実体の検証ではない。不一致なら混在させない。
 
 配布元の更新と案件固定版の更新は別。references/bootstrap/delivery-update.md を必要時参照し、取得した版を暗黙変更しない。
+
+必読 references/bootstrap/operational-cycle.md。製品実行手順とは別の開発能力を対象に実構築し、開始・終了・再開・体制改善を既存記録で確認する。補助コマンドの有無に関係なく同じ判定基準を用いる。対象の情報をリモートMCPへ送らない。

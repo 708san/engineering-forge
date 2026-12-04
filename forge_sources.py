@@ -8,12 +8,12 @@ def git(repo, *args):
 
 # Curated public foundation assets only; no project contents, history or local secrets.
 REFERENCES = (
-    'README.md', 'USAGE.md', 'bootstrap/distribution-contract.md', 'bootstrap/mcp-local.md', 'bootstrap/mcp-http.md', 'bootstrap/delivery-update.md', 'bootstrap/distribution-store.md', 'INDEX.md', 'bootstrap/acquisition.md', 'evaluation/acquisition-observation.md', 'RELEASE.md', 'START.md', 'OPERATE.md', 'bootstrap/feedback.md', 'bootstrap/use-cases.md', 'bootstrap/current.md', 'bootstrap/continuity.md', 'bootstrap/context-discovery.md', 'bootstrap/engineering-cycle.md', 'requirements.md', 'detail.md',
+    'README.md', 'USAGE.md', 'bootstrap/distribution-contract.md', 'bootstrap/mcp-local.md', 'bootstrap/mcp-http.md', 'bootstrap/delivery-update.md', 'bootstrap/distribution-store.md', 'INDEX.md', 'bootstrap/acquisition.md', 'evaluation/acquisition-observation.md', 'RELEASE.md', 'START.md', 'OPERATE.md', 'bootstrap/feedback.md', 'bootstrap/use-cases.md', 'bootstrap/current.md', 'bootstrap/continuity.md', 'bootstrap/context-discovery.md', 'bootstrap/engineering-cycle.md', 'bootstrap/operational-cycle.md', 'requirements.md', 'detail.md',
     'architect-v0.5.md', 'generative-architecture.md', 'evaluation.md',
     'evaluation-v0.5.md', 'bootstrap/contract.md', 'bootstrap/portable-project.md',
     'bootstrap/quickstart.md', 'bootstrap/handoff.md', 'bootstrap/integration.md',
     'bootstrap/change-impact.md', 'bootstrap/distribution.md', 'bootstrap/agent-adapters.md', 'bootstrap/progress.md', 'bootstrap/records.md', 'bootstrap/session.md', 'bootstrap/adaptation.md',
-    'evaluation/first-use.md', 'evaluation/acceptance-index.md', 'evaluation/upper-acceptance.md', 'evaluation/release-readiness.md', 'evaluation/run-record.md', 'evaluation/calibration-v0.12.md', 'evaluation/rubric.json', 'schemas/blueprint.schema.json', 'schemas/record.schema.json', 'schemas/project.schema.json', 'schemas/example-response-map.schema.json',
+    'evaluation/first-use.md', 'evaluation/operational-parity.md', 'evaluation/acceptance-index.md', 'evaluation/upper-acceptance.md', 'evaluation/release-readiness.md', 'evaluation/run-record.md', 'evaluation/calibration-v0.12.md', 'evaluation/rubric.json', 'schemas/blueprint.schema.json', 'schemas/record.schema.json', 'schemas/project.schema.json', 'schemas/example-response-map.schema.json',
     'knowledge/README.md', 'knowledge/lessons.md', 'knowledge/design-reasoning.md', 'knowledge/engineering-practice.md', 'knowledge/engineering-depth.md', 'knowledge/git-strategy.md', 'knowledge/integrated-strategy.md', 'knowledge/release-and-evaluation.md',
     'evaluation/design-worked-example.md', 'evaluation/calibration-allocation-observation.md', 'evaluation/pre-operation-coverage.md', 'evaluation/domain-calibration.md', 'evaluation/operational-readiness.md',
     *('.agents/skills/' + name + '/SKILL.md' for name in (

@@ -28,3 +28,5 @@ forge_sources.py は明示した参照資料の許可一覧とコミット済み
 HTTPの境界は [mcp-http.md](mcp-http.md)。外部公開の前提条件を満たさず公開しない。
 
 [distribution-store.md](distribution-store.md) は管理側の版別保管・検査とホスト設定案生成。案件固定版の維持、起動前の配布実体照合、複数版の共存を支援する。ホストの設定変更・権限付与は自動実行しない。
+
+配布形態を問わず [operational-cycle.md](operational-cycle.md) の実効性条件を中核資料として提供する。機械検査がない場合の共通判定も同資料に含む。内容一致と開発結果の品質同等性は別であり、[../evaluation/operational-parity.md](../evaluation/operational-parity.md) で実機・継続比較を行う。必要な実検査ができなければ未実施とし、基準を下げない。
