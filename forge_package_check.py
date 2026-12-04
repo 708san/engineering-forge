@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -26,7 +27,20 @@ def verified_entries(path, expected_commit, expected_sha256):
         raise ValueError('expected full commit ID required')
     if not re.fullmatch(r'[0-9a-f]{64}', expected_sha256):
         raise ValueError('expected SHA-256 required')
-    with Path(path).open('rb') as f:
+    # Reject special files before reading; nonblocking open prevents a FIFO
+    # substitution from hanging on platforms that support it. This is not
+    # a sandbox or a guarantee against hostile concurrent directory edits.
+    path = Path(path)
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError('package must be a regular file')
+    flags = os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
+    fd = os.open(path, flags)
+    with os.fdopen(fd, 'rb') as f:
+        info = os.fstat(f.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError('package must be a regular file')
+        if info.st_size > MAX_TOTAL:
+            raise ValueError('package exceeds size limit')
         raw = f.read(MAX_TOTAL + 1)
     if len(raw) > MAX_TOTAL:
         raise ValueError('package exceeds size limit')

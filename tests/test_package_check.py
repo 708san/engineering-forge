@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -85,3 +86,21 @@ class PackageCheckTests(unittest.TestCase):
     def test_oversize_package(self):
         with self.assertRaisesRegex(ValueError, 'size limit'):
             self.check(b'x' * (MAX_TOTAL + 1))
+
+    def test_reject_linked_package(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            real = root / "real.zip"
+            real.write_bytes(self.raw)
+            alias = root / "alias.zip"
+            alias.symlink_to(real)
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                verify(alias,self.meta["source_commit"],hashlib.sha256(self.raw).hexdigest())
+
+    @unittest.skipUnless(hasattr(os,"mkfifo"),"FIFO not supported")
+    def test_reject_fifo_without_reading(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"pipe"
+            os.mkfifo(path)
+            with self.assertRaisesRegex(ValueError,"regular file"):
+                verify(path,self.meta["source_commit"],hashlib.sha256(self.raw).hexdigest())

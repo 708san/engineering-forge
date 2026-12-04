@@ -1,5 +1,6 @@
 """Private loopback HTTP adapter. Public hosting requires a separate approved gateway."""
 import argparse
+import asyncio
 import hmac
 import os
 import re
@@ -7,6 +8,7 @@ from forge_catalog import PackageCatalog
 from forge_mcp import make_server
 
 MAX_BODY = 256 * 1024
+BODY_TIMEOUT_SECONDS = 10
 TOKEN_ENV = "FORGE_MCP_GATEWAY_TOKEN"
 
 
@@ -58,17 +60,25 @@ class GatewayGuard:
             if int(length[0]) > MAX_BODY:
                 return await self.reject(send, 413)
         body = bytearray()
-        while True:
-            message = await receive()
-            if message["type"] == "http.disconnect":
-                return
-            if message["type"] != "http.request":
-                return await self.reject(send, 400)
-            body.extend(message.get("body", b""))
-            if len(body) > MAX_BODY:
-                return await self.reject(send, 413)
-            if not message.get("more_body", False):
-                break
+        # Bound total receive time, not merely each individual chunk.
+        try:
+            async with asyncio.timeout(BODY_TIMEOUT_SECONDS):
+                while True:
+                    message = await receive()
+                    if message["type"] == "http.disconnect":
+                        return
+                    if message["type"] != "http.request":
+                        return await self.reject(send, 400)
+                    chunk = message.get("body", b"")
+                    if len(chunk) > MAX_BODY - len(body):
+                        return await self.reject(send, 413)
+                    body.extend(chunk)
+                    if not message.get("more_body", False):
+                        break
+        except TimeoutError:
+            return await self.reject(send, 408)
+        if length and int(length[0]) != len(body):
+            return await self.reject(send, 400)
         delivered = False
         async def replay():
             nonlocal delivered
