@@ -28,3 +28,5 @@
 初回・重要再設計では [project-foundation.md](project-foundation.md) と [../knowledge/practical-engineering.md](../knowledge/practical-engineering.md) を適用し、製品要件から導いた制作基盤要件を明示する。体制レビューは制作基盤要件の十分性と実利用を中心に行い、製品が動くだけでは達成としない。
 
 製品要件・制作基盤要件・実現方式を別々に点検する。例えば復元能力が必要な場合、製品が通常動作するだけでは、その能力を担う開発手順・検証・責任が構築されている証拠にはならない。要件が変われば必要な制作基盤能力も再評価し、旧計画の合格を自動継承しない。
+
+協働・統合・独立性の判断時は [../knowledge/collaborative-engineering.md](../knowledge/collaborative-engineering.md) を取得。単独成功と統合後の失敗の反例を考え、制作基盤に担当契約と最終候補の受入条件を接続する。

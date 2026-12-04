@@ -99,6 +99,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/calibration-hearing-observation.md`
 - `evaluation/calibration-trim-observation.md`
 - `evaluation/calibration-v0.12.md`
+- `evaluation/collaboration-calibration.md`
 - `evaluation/comparison-review.md`
 - `evaluation/design-effectiveness.md`
 - `evaluation/design-worked-example.md`
@@ -183,6 +184,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_workspace.py`
 - `generative-architecture.md`
 - `knowledge/README.md`
+- `knowledge/collaborative-engineering.md`
 - `knowledge/decision-to-operation.md`
 - `knowledge/design-reasoning.md`
 - `knowledge/engineering-depth.md`
@@ -221,6 +223,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_calibration_portability.py`
 - `tests/test_catalog.py`
 - `tests/test_cli.py`
+- `tests/test_collaboration_calibration.py`
 - `tests/test_completion.py`
 - `tests/test_continuity.py`
 - `tests/test_cycle_calibration.py`

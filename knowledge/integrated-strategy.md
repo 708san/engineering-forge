@@ -19,3 +19,5 @@
 実行主体を増やす前に分離で改善する成果、必要能力、共有契約、統合者、独立性、調整コストを確認。独立主体が存在しなければ自己レビューと明記。AI向け専門資料は語彙・判断手順・反例・根拠・検査を含め、長い常時指示でなく必要時取得とする。記録は正本への参照、現行版、残課題、証跡の失効・次の検査を保持し、古い会話を正本にしない。重要な不適合は目的・要求に照らし修正し、根因が方法なら方法を変える。検査の弱体化で成功を作らない。
 参考（2026-12-02公開記事確認）: Anthropic https://www.anthropic.com/research/building-effective-agents と https://www.anthropic.com/research/effective-context-engineering-for-ai-agents は最小構成・必要時取得の実務的参考。 https://www.anthropic.com/research/effective-harnesses-for-long-running-agents は長期作業の状態共有の参考。ベンダー固有の実験をForgeの性能証明としない。
 配布・移行・分野固有の評価が重要なら [release-and-evaluation.md](release-and-evaluation.md) を参照し、実際の観測と復元条件を定める。
+
+協働・分業・統合が必要な場合は [collaborative-engineering.md](collaborative-engineering.md)。作業の独立性を論理契約から評価し、局所成功と最終候補の受入を分ける。

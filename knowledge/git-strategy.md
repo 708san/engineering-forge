@@ -25,3 +25,4 @@ PR（プルリクエスト）はレビューと統合の手段であって目的
 ## 4. 実効性
 必要な場合だけ変更滞留時間、統合失敗、競合解消時間、手戻り、レビュー待ち、復元時間、品質不適合を比較する。変更量・リスクが違う試行を単純比較しない。数値が良くても必須品質違反は相殺不可。Git操作の成功と人間意図の保持を分ける。
 参考（2026-12-02、公開概要確認）: DORA（開発・運用研究） https://dora.dev/capabilities/trunk-based-development/ と https://dora.dev/capabilities/working-in-small-batches/ は小さい変更・頻繁な統合の参考。チーム研究を全AI案件の効果とみなさない。GitHub保護 https://docs.github.com/ja/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches は必須検査・レビュー・統合条件の参考。実際の契約、設定、回避権限は個別確認。Gitコマンドの詳細・版依存は利用時に公式マニュアルで確認する。
+[collaborative-engineering.md](collaborative-engineering.md) の担当・共有契約・統合責任を対象側に具体化する。ファイルが非重複でも統合結果に意味的競合が生じる反例を利用し、最終候補を検証する。
