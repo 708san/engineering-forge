@@ -1,0 +1,70 @@
+"""Synthetic requirement-derived engineering calibration, not an AI comparison."""
+import tempfile
+import unittest
+from pathlib import Path
+
+
+def direct_transform(source, transform):
+    source.write_bytes(transform(source.read_bytes()))
+
+
+def preserve_transform(source, destination, transform, validate):
+    """Illustrative local method; no crash durability or adversarial FS guarantee."""
+    if source.resolve() == destination.resolve():
+        raise ValueError("source and destination must differ")
+    result = transform(source.read_bytes())
+    if not validate(result):
+        raise ValueError("invalid transformed output")
+    # Exclusive creation protects an existing destination in this calibration.
+    with destination.open("xb") as handle:
+        handle.write(result)
+
+
+class RequirementEngineeringCalibration(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.source = Path(temp.name) / "original"
+        self.destination = Path(temp.name) / "converted"
+        self.source.write_bytes(b"original")
+
+    def test_disposable_input_accepts_direct_conversion(self):
+        direct_transform(self.source, bytes.upper)
+        self.assertEqual(self.source.read_bytes(), b"ORIGINAL")
+
+    def test_same_conversion_fails_original_preservation(self):
+        direct_transform(self.source, bytes.upper)
+        self.assertNotEqual(self.source.read_bytes(), b"original")
+
+    def test_preserving_method_meets_both_requirements(self):
+        preserve_transform(self.source, self.destination, bytes.upper,
+                           lambda result: result == b"ORIGINAL")
+        self.assertEqual(self.source.read_bytes(), b"original")
+        self.assertEqual(self.destination.read_bytes(), b"ORIGINAL")
+
+    def test_invalid_result_leaves_source_and_destination_unchanged(self):
+        with self.assertRaises(ValueError):
+            preserve_transform(self.source, self.destination, lambda _: b"",
+                               bool)
+        self.assertEqual(self.source.read_bytes(), b"original")
+        self.assertFalse(self.destination.exists())
+
+    def test_existing_destination_not_overwritten(self):
+        self.destination.write_bytes(b"previous")
+        with self.assertRaises(FileExistsError):
+            preserve_transform(self.source, self.destination, bytes.upper, bool)
+        self.assertEqual(self.destination.read_bytes(), b"previous")
+        self.assertEqual(self.source.read_bytes(), b"original")
+
+    def test_alias_rejected(self):
+        with self.assertRaises(ValueError):
+            preserve_transform(self.source, self.source, bytes.upper, bool)
+        self.assertEqual(self.source.read_bytes(), b"original")
+
+    def test_transform_exception_preserves_original(self):
+        def broken(_):
+            raise RuntimeError("synthetic failure")
+        with self.assertRaises(RuntimeError):
+            preserve_transform(self.source, self.destination, broken, bool)
+        self.assertEqual(self.source.read_bytes(), b"original")
+        self.assertFalse(self.destination.exists())
