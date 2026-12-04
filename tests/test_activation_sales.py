@@ -85,3 +85,66 @@ class ActivationSalesTests(unittest.TestCase):
                     self.assertEqual(hashlib.sha256((base/name).read_bytes()).hexdigest(),digest,name)
             self.assertFalse((base/"forge.py").exists())
             self.assertFalse((base/".git").exists())
+
+
+    def test_detached_feature_change_red_green_and_contract_sync(self):
+        # Synthetic delegated change: expose conflicting amounts for inspection,
+        # not a decision about cancellation or correction.
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            for name,digest in HASHES.items():
+                raw=(CASE/name).read_bytes()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(),digest,name)
+                (base/name).write_bytes(raw)
+            env={k:v for k,v in os.environ.items() if k not in ("PYTHONPATH","PYTHONHOME")}
+            env["PATH"]=str(base/"no-git")
+            def run():
+                return subprocess.run([sys.executable,"-E","-s","-B","-m","unittest","discover",
+                    "-s",".","-p","test_*.py","-v"],cwd=base,env=env,
+                    capture_output=True,text=True,timeout=15)
+            self.assertEqual(run().returncode,0)
+            (base/"CHANGE.md").write_text(
+                "追加要求: 保留IDごとの異なる金額を昇順で表示する。集計契約と取消・訂正の未決定を維持する。\n",
+                encoding="utf-8")
+            (base/"test_inspection.py").write_text(
+                "import unittest\nimport sales\n"
+                "class Inspection(unittest.TestCase):\n"
+                "    def test_conflicts(self):\n"
+                "        rows=[('z',3),('a',2),('z',1),('z',3),('a',1),('b',5)]\n"
+                "        expected={'a':[1,2],'z':[1,3]}\n"
+                "        self.assertEqual(sales.conflicts(rows),expected)\n"
+                "        self.assertEqual(list(sales.conflicts(reversed(rows))),['a','z'])\n"
+                "    def test_clean(self):\n"
+                "        self.assertEqual(sales.conflicts([('a',1),('a',1)]),{})\n"
+                "    def test_invalid(self):\n"
+                "        with self.assertRaises(ValueError): sales.conflicts([('a',True)])\n",
+                encoding="utf-8")
+            red=run()
+            self.assertNotEqual(red.returncode,0)
+            self.assertIn("has no attribute 'conflicts'",red.stderr)
+            # Extract the existing observation contract; both views use it.
+            source=(base/"sales.py").read_text(encoding="utf-8")
+            source=source.replace("def summarize(rows):\n    \"\"\"Return total yen and sorted held IDs; never guess conflicting amounts.\"\"\"",
+                                  "def _observations(rows):")
+            marker="    return (sum("
+            self.assertEqual(source.count(marker),1)
+            source=source.replace(marker,"    return observations\n\ndef summarize(rows):\n    observations = _observations(rows)\n"+marker)
+            source+="\n\ndef conflicts(rows):\n    return {key: sorted(values) for key, values in sorted(_observations(rows).items()) if len(values)>1}\n"
+            (base/"sales.py").write_text(source,encoding="utf-8")
+            green=run()
+            self.assertEqual(green.returncode,0,green.stderr)
+            self.assertIn("Ran 9 tests",green.stderr)
+            method=base/"METHOD.md"
+            method.write_text(method.read_text(encoding="utf-8")+
+                "\nCHANGE.md: 集計と保留明細で観測集合の検証を共有し、入力順非依存と既存集計契約を維持する。\n",
+                encoding="utf-8")
+            status=base/"STATUS.md"
+            status.write_text(status.read_text(encoding="utf-8")+
+                "\nCHANGE.md: 追加3検査の初回失敗後、共通処理化し全9件成功。取消・訂正は未決定。\n",
+                encoding="utf-8")
+            for name in ("PURPOSE.md","DEVELOP.md","test_sales.py","test_extended.py"):
+                self.assertEqual(hashlib.sha256((base/name).read_bytes()).hexdigest(),HASHES[name],name)
+            self.assertIn("CHANGE.md",method.read_text(encoding="utf-8"))
+            self.assertIn("全9件成功",status.read_text(encoding="utf-8"))
+            self.assertFalse((base/"forge.py").exists())
+            self.assertFalse((base/".git").exists())
