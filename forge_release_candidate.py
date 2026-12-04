@@ -18,7 +18,8 @@ RUNTIME = "engineering-forge-mcp-runtime.zip"
 MANIFEST = "RELEASE-CANDIDATE.json"
 CHECKSUMS = "SHA256SUMS.txt"
 RUNTIME_META = "RUNTIME-SOURCE.json"
-FILES = (PACKAGE, DESCRIPTOR, RUNTIME)
+INTEGRATED = "engineering-forge-local-plugin.zip"
+FILES = (PACKAGE, DESCRIPTOR, RUNTIME, INTEGRATED)
 RUNTIME_FILES = ("forge_mcp_package.py", "forge_mcp_http.py", "forge_mcp.py", "forge_catalog.py",
                  "forge_sources.py", "forge_package_check.py", "forge_json.py",
                  "requirements-mcp-runtime.txt")
@@ -87,6 +88,11 @@ def build_candidate(repo, ref, directory):
     runtime = runtime_archive(repo, commit)
     with (dest / RUNTIME).open("xb") as stream:
         stream.write(runtime)
+    from forge_plugin import integrated
+    local = integrated(dest / PACKAGE, commit, sha(bounded_read(dest / PACKAGE)),
+                       runtime=runtime_entries(runtime, commit))
+    with (dest / INTEGRATED).open("xb") as stream:
+        stream.write(local)
     meta = {"format": 1, "source_repository": "708san/engineering-forge",
             "source_commit": commit, "files": {p: sha(bounded_read(dest / p)) for p in FILES},
             "status": "candidate", "published": False, "approval_verified": False}
@@ -126,7 +132,10 @@ def check_candidate(directory, expected_commit, expected_manifest_sha256):
             f"{digest}  {p}\n" for p, digest in sorted(expected.items())).encode("ascii"):
         raise ValueError("checksum list mismatch")
     check_directory(dest, commit, meta["files"][PACKAGE])
-    runtime_entries(bounded_read(dest / RUNTIME), commit)
+    runtime = runtime_entries(bounded_read(dest / RUNTIME), commit)
+    from forge_plugin import integrated
+    if bounded_read(dest / INTEGRATED) != integrated(dest / PACKAGE, commit, meta["files"][PACKAGE], runtime=runtime):
+        raise ValueError("integrated plugin differs from pinned assets")
     return {"source_commit": commit, "content_check": "match",
             "manifest_sha256": expected_manifest_sha256,
             "release_authenticity_verified": False, "installed": False, "published": False}

@@ -29,6 +29,7 @@ jobs:
       - run: python -B tests/mcp_isolated_runtime_smoke.py
       - run: python -B tests/mcp_http_smoke.py
       - run: python -B tests/mcp_version_parallel_smoke.py
+      - run: python -B tests/mcp_plugin_smoke.py
       - run: python -B -m unittest discover -s tests -v
       - run: python -B -m unittest discover -s examples/calibration-trim -v
       - run: python -B forge_validate.py examples/portable-candidate/blueprint.json --baseline examples/portable-candidate/baseline.example.json
@@ -121,6 +122,7 @@ jobs:
       - name: Publish immutable preview assets; never move current
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.candidate.outputs.manifest_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -129,6 +131,12 @@ jobs:
           git ls-remote --exit-code --tags origin "refs/tags/$tag" || status=$?
           test "$status" = 2
           dest="$RUNNER_TEMP/release"
-          gh release create "$tag" "$dest/engineering-forge-skills.zip" "$dest/engineering-forge-mcp-runtime.zip" "$dest/DELIVERY.json" "$dest/RELEASE-CANDIDATE.json" "$dest/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "Engineering Forge v0.18.0-preview.12" --notes-file RELEASE.md
+          gh release create "$tag" "$dest/engineering-forge-skills.zip" "$dest/engineering-forge-mcp-runtime.zip" "$dest/engineering-forge-local-plugin.zip" "$dest/DELIVERY.json" "$dest/RELEASE-CANDIDATE.json" "$dest/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Engineering Forge v0.18.0-preview.12" --notes-file RELEASE.md
+          downloaded="$RUNNER_TEMP/release-roundtrip"
+          mkdir "$downloaded"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$downloaded"
+          python -B forge.py release-candidate verify "$downloaded" --commit "$GITHUB_SHA" --manifest-sha256 "$EXPECTED"
+          test "$(find "$downloaded" -maxdepth 1 -type f | wc -l | tr -d ' ')" = 6
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isPrerelease,isDraft,assets

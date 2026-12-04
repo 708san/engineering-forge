@@ -142,6 +142,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_mcp_package.py`
 - `forge_pack.py`
 - `forge_package_check.py`
+- `forge_plugin.py`
 - `forge_preview.py`
 - `forge_progress.py`
 - `forge_records.py`
@@ -175,6 +176,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/mcp_http_smoke.py`
 - `tests/mcp_isolated_runtime_smoke.py`
 - `tests/mcp_package_smoke.py`
+- `tests/mcp_plugin_smoke.py`
 - `tests/mcp_stdio_smoke.py`
 - `tests/mcp_version_parallel_smoke.py`
 - `tests/test_acquisition.py`
@@ -196,6 +198,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_handoff.py`
 - `tests/test_impact.py`
 - `tests/test_integrate.py`
+- `tests/test_integrated_plugin.py`
 - `tests/test_json.py`
 - `tests/test_local_checks.py`
 - `tests/test_mcp_http.py`

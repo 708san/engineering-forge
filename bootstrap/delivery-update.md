@@ -25,3 +25,5 @@ python -B forge.py release-candidate prepare --ref <固定コミット> --output
 HTTP接続の開発候補は [mcp-http.md](mcp-http.md)。外部公開なしで実プロトコルを検証する。配布ランタイムと資料ZIPを同一版で更新し、旧版は別途保持する。
 
 版ごとの保管と導入設定の生成は [distribution-store.md](distribution-store.md)。管理者が別々の版を検証して保管し、既存案件の固定版を保持する。管理ツールは最小MCPに含めない。
+
+複合配布候補にはローカル統合プラグインZIPも含む。既存Skills・MCPランタイムの同一版から生成し、全体をマニフェストで照合する。公開ジョブは下書きリリースから資産を再取得して検証し、照合後にのみ公開する。管理者は公開タグ・資産・試験結果を確認しcurrentを更新する。
