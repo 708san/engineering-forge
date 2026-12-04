@@ -31,4 +31,4 @@ description: 自由記述の構想や既存資産から、プロジェクト固�
 
 初回・重要再設計は `../../../bootstrap/design-assurance.md` の該当資料を実際に取得し、必要能力を満たす代替構成の比較と体制レビューを行う。中心価値の受入・技術不確実性・専門性・統合条件を実作業に接続する。`../../../knowledge/decision-to-operation.md` を重要判断で使う。
 
-初回・重要再設計では `../../../bootstrap/project-foundation.md` と `../../../knowledge/practical-engineering.md` を読み、製品要件→制作上の課題→制作基盤要件→方法・役割・資産・試験を導く。製作基盤の十分性を製品と別評価し、実際に対象に構築して利用する。製品固有知識は対象側に置く。
+初回・重要再設計では `../../../bootstrap/project-foundation.md` と `../../../knowledge/practical-engineering.md` を読み、製品要件→制作上の課題→制作基盤要件→方法・役割・資産・試験を導く。制作基盤の十分性を製品と別評価し、実際に対象に構築して利用する。製品固有知識は対象側に置く。

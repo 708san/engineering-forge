@@ -103,6 +103,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/design-worked-example.md`
 - `evaluation/domain-calibration.md`
 - `evaluation/first-use.md`
+- `evaluation/foundation-calibration.md`
 - `evaluation/operational-parity.md`
 - `evaluation/operational-readiness.md`
 - `evaluation/pre-operation-coverage.md`
@@ -229,6 +230,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_e2e.py`
 - `tests/test_environment.py`
 - `tests/test_evaluate.py`
+- `tests/test_foundation_calibration.py`
 - `tests/test_foundation_review.py`
 - `tests/test_guard.py`
 - `tests/test_guidance_pack.py`
