@@ -1,7 +1,7 @@
 """Synthetic design/operation calibration, not an independent AI trial."""
-import hashlib
 from pathlib import Path
 import subprocess
+import shlex
 import sys
 import tempfile
 import unittest
@@ -119,3 +119,69 @@ class DesignEffectivenessTests(unittest.TestCase):
                              plan["protected"]["test_acceptance.py"])
             self.assertEqual(sha((target/"PURPOSE.md").read_bytes()), plan["protected"]["PURPOSE.md"])
             print("Design effectiveness calibration: unit green, acceptance red; protected acceptance retained; stale integration base rejected")
+
+    def test_actual_local_receive_rejects_unapproved_candidate(self):
+        # A trusted receiver holds the admitted commit separately from the author.
+        # This is a synthetic local hook, not a GitHub ruleset or a production installer.
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            source = base / "author"
+            receiver = base / "receiver.git"
+            source.mkdir()
+            receiver.mkdir()
+            git(source, "init", "-q", "-b", "main")
+            git(source, "config", "user.name", "Calibration")
+            git(source, "config", "user.email", "calibration@example.invalid")
+            git(receiver, "init", "--bare", "-q")
+            (source / "app.py").write_text("def export(rows): return list(rows)\n")
+            (source / "test_value.py").write_text("from app import export\nassert export([0,1,0]) == [0,1,0]\n")
+            git(source, "add", ".")
+            git(source, "commit", "-qm", "baseline")
+            baseline = git(source, "rev-parse", "HEAD").decode().strip()
+            git(source, "push", str(receiver), "HEAD:refs/heads/main")
+            git(source, "checkout", "-qb", "candidate")
+            (source / "app.py").write_text("def export(rows): return list(set(rows))\n")
+            git(source, "add", ".")
+            git(source, "commit", "-qm", "bad candidate")
+            bad = git(source, "rev-parse", "HEAD").decode().strip()
+            def run():
+                return subprocess.run([sys.executable, "-E", "-s", "-B", "test_value.py"],
+                                      cwd=source, capture_output=True, timeout=15)
+            self.assertNotEqual(run().returncode, 0)
+            # Hook is outside the candidate repository. It approves exactly the
+            # receiver's expected old ref and the independently admitted new ref.
+            approval = receiver / "admission.txt"
+            hook = receiver / "hooks" / "pre-receive"
+            checker = base / "receive-check.py"
+            checker.write_text(
+                "from pathlib import Path\nimport sys\n"
+                "allowed = Path(sys.argv[1]).read_text().strip().split()\n"
+                "updates = [line.split() for line in sys.stdin]\n"
+                "ok = len(updates) == 1 and len(allowed) == 2 and updates[0] == [*allowed, 'refs/heads/main']\n"
+                "sys.exit(0 if ok else 1)\n")
+            hook.write_text("#!/bin/sh\nexec " + shlex.quote(sys.executable) + " -I -B "
+                            + shlex.quote(str(checker)) + " " + shlex.quote(str(approval)) + "\n")
+            hook.chmod(0o700)
+            approval.write_text(baseline + " " + baseline + "\n")
+            with self.assertRaisesRegex(ValueError, "pre-receive hook declined"):
+                git(source, "push", str(receiver), "HEAD:refs/heads/main")
+            self.assertEqual(git(receiver, "rev-parse", "refs/heads/main").decode().strip(), baseline)
+            self.assertEqual(git(source, "rev-parse", "HEAD").decode().strip(), bad)
+            (source / "app.py").write_text("def export(rows): return [row for row in rows]\n")
+            git(source, "add", ".")
+            git(source, "commit", "-qm", "preserve all rows")
+            good = git(source, "rev-parse", "HEAD").decode().strip()
+            self.assertEqual(run().returncode, 0)
+            self.assertEqual(git(source, "status", "--porcelain"), b"")
+            # Simulated trusted admission after a real test of the fixed candidate.
+            approval.write_text(baseline + " " + good + "\n")
+            git(source, "push", str(receiver), "HEAD:refs/heads/main")
+            self.assertEqual(git(receiver, "rev-parse", "refs/heads/main").decode().strip(), good)
+            # A later untested revision cannot reuse the admitted commit's evidence.
+            (source / "app.py").write_text("def export(rows): return []\n")
+            git(source, "add", ".")
+            git(source, "commit", "-qm", "untested new revision")
+            with self.assertRaisesRegex(ValueError, "pre-receive hook declined"):
+                git(source, "push", str(receiver), "HEAD:refs/heads/main")
+            self.assertEqual(git(receiver, "rev-parse", "refs/heads/main").decode().strip(), good)
+            print("Local receive calibration: actual hook declines unapproved and later untested revisions")
