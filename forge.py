@@ -12,6 +12,7 @@ COMMANDS = {
     'validate': 'forge_validate.py',
     'handoff': 'forge_handoff.py',
     'workspace': 'forge_workspace.py',
+    'target-kit': 'forge_target_kit.py',
     'integrate': 'forge_integrate.py',
     'impact': 'forge_impact.py',
     'pack': 'forge_pack.py',
