@@ -94,3 +94,30 @@ class QualityConflictCalibration(unittest.TestCase):
         revision += 1
         self.assertFalse(allowed('alice'))
         self.assertFalse(allowed('unknown'))
+
+
+class EvolutionCalibration(unittest.TestCase):
+    def test_single_writer_contract_does_not_cover_interleaved_updates(self):
+        state = {'value': 0}
+        first = state['value']
+        second = state['value']
+        state['value'] = first + 1
+        state['value'] = second + 1
+        self.assertEqual(state['value'], 1)
+        self.assertNotEqual(state['value'], 2)
+
+    def test_revision_check_detects_conflicting_update_and_allows_retry(self):
+        state = {'value': 0, 'revision': 0}
+
+        def update(expected):
+            if expected != state['revision']:
+                return False
+            state['value'] += 1
+            state['revision'] += 1
+            return True
+
+        first = second = state['revision']
+        self.assertTrue(update(first))
+        self.assertFalse(update(second))
+        self.assertTrue(update(state['revision']))
+        self.assertEqual(state['value'], 2)
