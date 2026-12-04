@@ -15,7 +15,7 @@ REFERENCES = (
     'bootstrap/change-impact.md', 'bootstrap/distribution.md', 'bootstrap/agent-adapters.md', 'bootstrap/progress.md', 'bootstrap/records.md', 'bootstrap/session.md', 'bootstrap/adaptation.md',
     'evaluation/first-use.md', 'evaluation/operational-parity.md', 'evaluation/acceptance-index.md', 'evaluation/upper-acceptance.md', 'evaluation/release-readiness.md', 'evaluation/run-record.md', 'evaluation/calibration-v0.12.md', 'evaluation/rubric.json', 'schemas/blueprint.schema.json', 'schemas/record.schema.json', 'schemas/project.schema.json', 'schemas/example-response-map.schema.json',
     'knowledge/README.md', 'knowledge/lessons.md', 'knowledge/design-reasoning.md', 'knowledge/engineering-practice.md', 'knowledge/engineering-depth.md', 'knowledge/git-strategy.md', 'knowledge/integrated-strategy.md', 'knowledge/release-and-evaluation.md',
-    'evaluation/design-worked-example.md', 'evaluation/calibration-allocation-observation.md', 'evaluation/pre-operation-coverage.md', 'evaluation/domain-calibration.md', 'evaluation/operational-readiness.md',
+    'evaluation/design-worked-example.md', 'evaluation/calibration-allocation-observation.md', 'evaluation/pre-operation-coverage.md', 'evaluation/domain-calibration.md', 'evaluation/operational-readiness.md', 'evaluation/preview12-readiness.md',
     *('.agents/skills/' + name + '/SKILL.md' for name in (
         'architect-project', 'discover-intent', 'research-knowledge', 'design-method',
         'design-organization', 'design-operations', 'review-blueprint', 'adapt-harness')),

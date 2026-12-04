@@ -1,2 +1,2 @@
-mcp>=1.28,<2
+-r requirements-mcp-runtime.txt
 -r requirements-validator.txt

@@ -23,6 +23,8 @@ class PluginTests(unittest.TestCase):
                     if name.startswith(PREFIX):
                         self.assertEqual(source.read(name), local.read(name))
                 self.assertEqual(local.read(INNER), (dest / PACKAGE).read_bytes())
+                self.assertEqual(json.loads(local.read("plugin.json"))["version"], json.loads(source.read("plugin.json"))["version"])
+                self.assertEqual(json.loads(source.read("plugin.json"))["version"], "0.18.0-preview.12")
                 cfg = json.loads(local.read("mcp.json"))["mcpServers"]["engineering_forge"]
                 self.assertEqual(cfg["type"], "stdio")
                 self.assertIn(commit, cfg["args"])

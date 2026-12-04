@@ -94,6 +94,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/operational-parity.md`
 - `evaluation/operational-readiness.md`
 - `evaluation/pre-operation-coverage.md`
+- `evaluation/preview12-readiness.md`
 - `evaluation/release-readiness.md`
 - `evaluation/rubric.json`
 - `evaluation/run-record.md`
