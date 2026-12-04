@@ -36,6 +36,11 @@ async def main():
             catalog = await call("list_resources", {"source_commit": commit})
             assert any(r["path"] == "bootstrap/operational-cycle.md" and r["core"] and r["sha256"] == operational["sha256"] for r in catalog["references"])
             print("Common operational guidance verified through MCP protocol")
+            assert "bootstrap/adaptive-operations.md" in start["content"]
+            adaptive = await call("read_resource", {"source_commit": commit, "path":"bootstrap/adaptive-operations.md"})
+            assert adaptive["content"].encode("utf-8") == (ROOT / "bootstrap/adaptive-operations.md").read_bytes()
+            assert any(r["path"] == "bootstrap/adaptive-operations.md" and r["core"] and r["sha256"] == adaptive["sha256"] for r in catalog["references"])
+            print("Adaptive operations guidance verified through MCP protocol")
             refs = await call("list_resources", {"source_commit": commit})
             assert any(x["path"] == "START.md" and x["sha256"] == start["sha256"] for x in refs["references"])
             search = await call("search_knowledge", {"source_commit": commit, "query": "START.md", "limit": 2})

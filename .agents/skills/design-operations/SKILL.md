@@ -26,3 +26,5 @@ description: 技術環境、GitHub、データ管理、品質条件、配布・�
 `../../../knowledge/git-strategy.md` と `../../../knowledge/integrated-strategy.md` を必要時参照。作業ツリー・HEAD・公開トリガー・実権限を観測。人間変更を保存し、PR要否は必要成果から決め、統合結果を検査。復元はデータや外部副作用も考慮。
 
 配布・データ変更・分野固有品質に必要な場合は `../../../knowledge/release-and-evaluation.md` を参照し、対象固有の実測・復元・互換性を確認する。
+
+`../../../bootstrap/adaptive-operations.md` に従い、導入経路と開発環境を独立に選ぶ。利用可能な保存・実行・強制を観測し、固有成果から複数案を比較して最小構成を実構築。Gitなし、環境移行、複数主体の共通正本も考慮する。

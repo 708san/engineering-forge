@@ -27,3 +27,5 @@ description: 開発中の要求変更、失敗、負担増、知識不足に応�
 
 ## 実運用前強化: 判断と実測
 `../../../knowledge/integrated-strategy.md` と `../../../knowledge/git-strategy.md` を必要時参照。競合・手戻り・欠陥の原因を境界、契約、方法、知識、観測に分け、最小の改善と復元を試行する。
+
+環境変化と導入経路の変更を区別し、`../../../bootstrap/adaptive-operations.md` に沿って必要な開発資産・保護条件・版を保持して実現手段を再設計・検証する。

@@ -32,3 +32,5 @@ HTTPの境界は [mcp-http.md](mcp-http.md)。外部公開の前提条件を満�
 配布形態を問わず [operational-cycle.md](operational-cycle.md) の実効性条件を中核資料として提供する。機械検査がない場合の共通判定も同資料に含む。内容一致と開発結果の品質同等性は別であり、[../evaluation/operational-parity.md](../evaluation/operational-parity.md) で実機・継続比較を行う。必要な実検査ができなければ未実施とし、基準を下げない。
 
 ローカル統合プラグインは元Skills資料をそのまま同梱し、固定版MCPを起動する設定を追加する。公開済みOAuth接続先が別途存在する場合にのみリモート統合候補を生成できる。ホスト登録と実機起動は別工程。
+
+必読 [adaptive-operations.md](adaptive-operations.md) をすべての配布に共通化。対象側の任意スナップショット補助はローカルで使い、MCPの権限は拡大しない。

@@ -187,3 +187,6 @@ ChatGPT・Codexの説明は重点試用環境の例です。他のAIでも共通
 - リモートMCP/統合: 管理者の承認済みHTTPS・OAuth提供が前提。公開サービスは未運用。
 - 組織内/添付: 検証済み同一版を許可された手段で配布。必要な資料・検証方法を不足させない。
 詳細は bootstrap/distribution.md と bootstrap/delivery-update.md。既存案件を無断更新しない。品質の同等性は実際の成果比較で評価し、未検証を合格にしない。
+
+## 導入経路と開発環境を独立に選ぶ
+[環境適応・移行](bootstrap/adaptive-operations.md) に従い、ChatGPT会話/プロジェクト、Codex、Gitなし、GitHub、複数環境の併用など、実能力に応じて開発体制を構築する。必要なら初回登録用の短い指示と保存資料を生成し、以後は自然言語で開発を続ける。保存できない場合は手動操作を最小化して未反映を明示する。[Git不要の保存補助](bootstrap/workspace-snapshot.md) は任意であり、通常利用者の必須コマンドではない。
