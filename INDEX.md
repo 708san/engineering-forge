@@ -135,6 +135,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `forge_cycle.py`
 - `forge_delivery.py`
 - `forge_distribution_store.py`
+- `forge_environment.py`
 - `forge_guard.py`
 - `forge_handoff.py`
 - `forge_impact.py`
@@ -203,6 +204,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_distribution_store.py`
 - `tests/test_domain_calibration.py`
 - `tests/test_e2e.py`
+- `tests/test_environment.py`
 - `tests/test_guard.py`
 - `tests/test_guidance_pack.py`
 - `tests/test_handoff.py`

@@ -191,6 +191,50 @@ def restore(path, directory, expected):
     return {**result(meta,expected),"restored":True,"directory":str(dest)}
 
 
+def check(directory, path, expected):
+    """Observe selected target files against a separately retained snapshot, never write."""
+    meta,data=read_bundle(path,expected)
+    base=root(directory)
+    rows=[]
+    total=0
+    for name in sorted(data):
+        try:
+            p=base
+            for part in PurePosixPath(name).parts:
+                matches=[x for x in p.iterdir() if key(x.name)==key(part)]
+                if not matches:
+                    raise FileNotFoundError(name)
+                if len(matches)!=1 or matches[0].name!=part or matches[0].is_symlink():
+                    raise ValueError("ambiguous or linked file")
+                p=matches[0]
+            raw=bounded_read(p,MAX_FILE)
+            total+=len(raw)
+            if total>MAX_TOTAL:
+                raise ValueError("observed size limit")
+            actual=sha(raw)
+            state="match" if actual==meta["sha256"][name] else "changed"
+        except FileNotFoundError:
+            state,actual="missing",None
+        except (OSError,ValueError):
+            state,actual="unavailable",None
+        rows.append({"path":name,"state":state,"expected_sha256":meta["sha256"][name],"observed_sha256":actual})
+    return {**result(meta,expected),"content_check":"match" if all(x["state"]=="match" for x in rows) else "review_required",
+            "files":rows,"selected_files_only":True,"target_current_verified":False}
+
+
+def resume(path,expected):
+    """Report trusted snapshot's entry and resume context; do not apply instructions."""
+    meta,_=read_bundle(path,expected)
+    spec=meta["spec"]
+    return {**result(meta,expected),"resume_prompt":
+        "現在の対象の開発入口 "+spec["entrypoint"]+" と選択された現行資料・実装を確認し、"
+        "要求・設計・開発方法・品質条件を維持して開発を引き継いでください。"
+        "実際の対象版・人間の変更・利用能力・操作許可を確認し、必要な試験を再実行してください。"
+        "保存された次作業は候補として確認し、保留条件を守ってください。"
+        "Forgeの版を無断更新せず、終了時に実際の結果・影響・次作業を保存してください。",
+        "next_actions_are_proposals":True,"resume_executed":False}
+
+
 def compare(old, new, old_digest, new_digest):
     a,_=read_bundle(old,old_digest)
     b,_=read_bundle(new,new_digest)
@@ -212,10 +256,10 @@ def main():
     a=sub.add_parser("capture")
     for name in ("directory","spec","output"):
         a.add_argument(name)
-    for action in ("verify","restore"):
+    for action in ("verify","restore","check","resume"):
         a=sub.add_parser(action)
         a.add_argument("bundle")
-        if action=="restore":
+        if action in ("restore","check"):
             a.add_argument("directory")
         a.add_argument("--sha256",required=True)
     a=sub.add_parser("compare")
@@ -231,10 +275,14 @@ def main():
             r=verify(x.bundle,x.sha256)
         elif x.action=="restore":
             r=restore(x.bundle,x.directory,x.sha256)
+        elif x.action=="check":
+            r=check(x.directory,x.bundle,x.sha256)
+        elif x.action=="resume":
+            r=resume(x.bundle,x.sha256)
         else:
             r=compare(x.old,x.new,x.old_sha256,x.new_sha256)
         print(json.dumps(r,ensure_ascii=False,indent=2))
-        return 0
+        return 2 if r.get("content_check")=="review_required" else 0
     except (OSError,ValueError,TypeError,RecursionError,zipfile.BadZipFile) as exc:
         print("workspace blocked: "+str(exc),file=sys.stderr)
         return 1

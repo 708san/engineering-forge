@@ -184,3 +184,30 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(run(restored).returncode,0)
         self.assertEqual((self.src/"requirements.md").read_text(),"R1: return 1.")
         print("Workspace migration calibration: selected assets -> local Git -> selected assets; fixed Forge pin, product tests rerun")
+
+    def test_reacquired_directory_check_and_resume(self):
+        from forge_workspace import check,resume
+        a=self.snapshot()
+        pin=a["bundle_sha256"]
+        dest=self.base/"restored-check"
+        restore(self.old,dest,pin)
+        r=check(dest,self.old,pin)
+        self.assertEqual(r["content_check"],"match")
+        self.assertFalse(r["target_current_verified"])
+        (dest/"app.py").write_text("human changed")
+        (dest/"status.md").unlink()
+        (dest/"test_app.py").unlink()
+        (dest/"test_app.py").symlink_to(dest/"app.py")
+        r=check(dest,self.old,pin)
+        self.assertEqual(r["content_check"],"review_required")
+        self.assertEqual({x["path"]:x["state"] for x in r["files"]},
+            {"DEVELOP.md":"match","requirements.md":"match","app.py":"changed",
+             "status.md":"missing","test_app.py":"unavailable"})
+        self.assertEqual((dest/"app.py").read_text(),"human changed")
+        report=resume(self.old,pin)
+        self.assertIn("DEVELOP.md",report["resume_prompt"])
+        self.assertEqual(report["next_actions"],["R2"])
+        self.assertFalse(report["resume_executed"])
+        self.assertTrue(report["next_actions_are_proposals"])
+        with self.assertRaises(ValueError):
+            resume(self.old,"0"*64)
