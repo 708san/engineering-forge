@@ -87,3 +87,23 @@ class TargetGateTests(unittest.TestCase):
     def test_shared_contract(self):
         self.assertIn("bootstrap/target-quality.md",REFERENCES)
         self.assertIn("bootstrap/target-quality.md",CORE)
+
+    def test_protected_test_cannot_be_replaced_by_noop(self):
+        self.plan["protected"]["test_app.py"]=sha((self.target/"test_app.py").read_bytes())
+        (self.target/"app.py").write_text("def result(): return 9\n")
+        (self.target/"test_app.py").write_text("pass\n")
+        r=inspect(self.target,self.plan,execute=True)
+        self.assertEqual(r["assessment"],"review_required")
+        self.assertIn("protected_changed:test_app.py",r["gaps"])
+        self.assertEqual(r["checks"][0]["state"],"not_run")
+
+    def test_timeout_and_missing_executable_not_success(self):
+        (self.target/"test_app.py").write_text("import time\ntime.sleep(3)\n")
+        self.plan["checks"][0]["timeout_seconds"]=1
+        r=inspect(self.target,self.plan,execute=True)
+        self.assertEqual(r["checks"][0]["state"],"timeout")
+        self.assertEqual(r["assessment"],"review_required")
+        self.plan["checks"][0]["argv"]=[str(self.base/"not-an-executable"),"arg"]
+        r=inspect(self.target,self.plan,execute=True)
+        self.assertEqual(r["checks"][0]["state"],"execution_error")
+        self.assertEqual(r["assessment"],"review_required")

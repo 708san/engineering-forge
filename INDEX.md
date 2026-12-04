@@ -87,6 +87,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation.md`
 - `evaluation/acceptance-index.md`
 - `evaluation/acquisition-observation.md`
+- `evaluation/adaptive-quality-calibration.md`
 - `evaluation/calibration-allocation-observation.md`
 - `evaluation/calibration-hearing-observation.md`
 - `evaluation/calibration-trim-observation.md`
@@ -187,6 +188,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/mcp_stdio_smoke.py`
 - `tests/mcp_version_parallel_smoke.py`
 - `tests/test_acquisition.py`
+- `tests/test_adaptive_quality_calibration.py`
 - `tests/test_agents.py`
 - `tests/test_allocation_calibration.py`
 - `tests/test_baseline.py`
