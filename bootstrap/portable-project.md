@@ -63,3 +63,5 @@ https://developers.openai.com/cookbook/examples/codex/iterating-development-work
 [adaptive-operations.md](adaptive-operations.md) に従い、初回導入経路と対象の運用を分離。実能力の観測から実現方法・保存・品質統制を構築し、Gitなし・複数環境・途中移行も対象側で必要資産を維持する。
 
 [activation.md](activation.md) に従い、有意な初回作業・固有課題と専門知識の実利用・実構築・保存・別セッションでの再開・統制を区別して観測する。環境適応を理由に専門性を省かず、固定構成や追加操作を強制しない。
+
+対象側に固有の専門手順・変更リスク・中心価値の受入・開始/終了時の参照と検証条件を実構築する際は [design-assurance.md](design-assurance.md)。既存資産で満たせるものは再生成しない。形式の少なさではなく必要能力の充足を審査する。

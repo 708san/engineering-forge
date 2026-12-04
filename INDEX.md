@@ -219,6 +219,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_cycle_calibration.py`
 - `tests/test_delivery_integration.py`
 - `tests/test_delivery_update.py`
+- `tests/test_design_effectiveness.py`
 - `tests/test_distribution_store.py`
 - `tests/test_domain_calibration.py`
 - `tests/test_e2e.py`

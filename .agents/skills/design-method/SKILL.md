@@ -24,3 +24,5 @@ description: 必要成果に合わせて開発方法・評価方法・成果物�
 `../../../knowledge/engineering-depth.md` と `../../../knowledge/integrated-strategy.md` を必要時参照。方法を選ぶ際は適用条件、反例、検証方法、他方法との依存・相互作用を比較し、不要工程は削減する。
 
 `../../../bootstrap/activation.md` の固有課題→専門知識・代替→判断→検証のつながりを実際の作業で観測する。製品の専門知識と開発時の方法を区別する。
+
+`../../../bootstrap/design-assurance.md` と `../../../knowledge/decision-to-operation.md` を参照し、製品の中心価値を直接観測する受入と単体試験を区別。重要な技術不確実性から試行順序を決める。検証不能なら代替試験と保留範囲を具体化し、専門手順を実作業に接続する。

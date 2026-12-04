@@ -31,3 +31,5 @@ v0.18.0-preview.9（実運用評価版）。重点試用対象はChatGPTとCodex
 日常の開発の実効性は [bootstrap/operational-cycle.md](bootstrap/operational-cycle.md) に従い、対象側で関連する能力の実利用、開始時の取得、終了時の設計・証跡同期、再開情報、体制改善を点検する。ユーザーの指示は従来通り自然言語だけでよい。
 
 開発体制の形骸化を感じたら「今回の固有課題にどの専門知識と開発方法を用いたか、判断・実際の検証・保存先・次の作業を確認して。必要なら体制も改善して」と依頼できる。初回と再開の観測は [activation.md](bootstrap/activation.md)。
+
+重要な変更では [design-assurance.md](bootstrap/design-assurance.md) に従い、既存の専門方法・変更区分・受入と統合条件を実際に使う。開発体制が形骸化したら知識取得、設計、実構築、運用・強制、環境制約を切り分ける。一般的なテスト成功と製品の受入を混同しない。

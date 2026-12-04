@@ -92,6 +92,11 @@ async def main():
                     assert activation["content"].encode("utf-8") == (ROOT / "bootstrap/activation.md").read_bytes()
                     assert any(r["path"] == "bootstrap/activation.md" and r["core"] and r["sha256"] == activation["sha256"] for r in catalog["references"])
                     print("Activation guidance verified through MCP protocol")
+                    assert "bootstrap/design-assurance.md" in start["content"]
+                    assurance = await call("read_resource", {"source_commit": pin, "path":"bootstrap/design-assurance.md"})
+                    assert assurance["content"].encode("utf-8") == (ROOT / "bootstrap/design-assurance.md").read_bytes()
+                    assert any(r["path"] == "bootstrap/design-assurance.md" and r["core"] and r["sha256"] == assurance["sha256"] for r in catalog["references"])
+                    print("Design assurance guidance verified through MCP protocol")
                     for p, path in [("0"*40,"START.md"),(pin,"../secret")]:
                         result = await session.call_tool("read_resource", {"source_commit":p,"path":path})
                         assert result.isError

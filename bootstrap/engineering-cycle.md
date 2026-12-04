@@ -29,3 +29,5 @@ Git等が使える場合はブランチ、コミット、並行統合、保護�
 重要な変更・並行開発は ../knowledge/git-strategy.md、方法・技術・品質・役割・配布の相互作用は ../knowledge/integrated-strategy.md、知識の不足は ../knowledge/engineering-depth.md を必要時参照。統合結果自体を検査し、旧候補だけの検査を継承しない。小規模なら記録・工程を最小化する。
 
 実構築・継続利用の具体的な点検は [operational-cycle.md](operational-cycle.md)。既存の記録を活用し、製品の実行体制とは別に開発能力が実際に利用されているか観測する。構造化補助は任意だが必要成果を省略しない。
+
+初回・重要変更は [design-assurance.md](design-assurance.md) の条件付き専門資料取得と体制レビューを行い、[../knowledge/decision-to-operation.md](../knowledge/decision-to-operation.md) の固有の受入・専門性・統合・同期を対象側へ接続する。日常の小変更は既存方針を活用する。
