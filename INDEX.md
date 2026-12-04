@@ -106,6 +106,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `evaluation/domain-calibration.md`
 - `evaluation/first-use.md`
 - `evaluation/foundation-calibration.md`
+- `evaluation/foundation-design-audit.md`
 - `evaluation/operational-parity.md`
 - `evaluation/operational-readiness.md`
 - `evaluation/pre-operation-coverage.md`

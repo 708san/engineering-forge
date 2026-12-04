@@ -10,7 +10,7 @@
 | 固有技術の成立性、性能・精度・安全性・未知の難点 | research-knowledge、design-method、knowledge/engineering-depth.md の関係領域、knowledge/release-and-evaluation.md。対象の公式仕様・実測等も調べる |
 | 並行実装、専門性、独立レビューが重要 | design-organization、bootstrap/agent-adapters.md、knowledge/integrated-strategy.md |
 | 実構築・採用・重要な統合・公開の判断 | review-blueprint、bootstrap/target-quality.md、bootstrap/operational-cycle.md |
-既存の有効な設計と専門手順を取得して再利用できるなら再生成しない。参照した版・必要資料・判断との関係は重要なものだけ記録する。URLや配布の取得成功を知識の実利用としない。
+初回の知識選択には [../knowledge/README.md](../knowledge/README.md) の判断別案内を使う。表の略記したSkill名は同版 .agents/skills/<名前>/SKILL.md を指す。該当条件を満たす資料は判断前に読む。既存の有効な設計と専門手順を取得して再利用できるなら再生成しない。参照した版・必要資料・判断との関係は重要なものだけ記録する。URLや配布の取得成功を知識の実利用としない。
 
 ## 必要能力を満たす複数案の比較
 1. 人間が得たい成果と、それを壊す具体的な失敗を先に定める。確定要求、仮説、未決定を分ける。

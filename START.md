@@ -6,7 +6,10 @@ Forgeの第一の生成物は対象プロジェクト固有の制作基盤であ
 ## 短い依頼から始める
 共通URLと「開発して」「この機能を追加して」「続けて」等の自然言語だけで開始できる。利用者に長いプロンプト、補助コマンド、固定文書構成を要求しない。初回または明示的な基盤更新なら以下の版固定を実行する。既存案件の通常再開なら対象側の入口・現行正本・権限・検証結果を優先し、基盤を無断更新しない。保存可能な場合は次回に必要な入口・判断・品質条件を対象へ実際に保存する。書込不能なら未保存と明示し、最小の引継ぎを提供する。
 
-## 最初に読む
+## 最初に読む（初回・再設計）
+**通常の継続作業はこの導入を繰り返さない。** 対象側の入口・現行要件・関連方法・検証・次作業を使い、不足や重要な変更がある場合だけ関連資料を取得する。
+
+初回の設計判断の優先順は、(1) 版と権限・発意の確認、(2) 製品要件と制作基盤要件の導出、(3) 工学知識を使った実現案の比較・体制審査、(4) 対象内への実構築と最初の有意な作業。順序は依存関係であり、要件が未確定なら暫定基盤で調査・試作を進める。全資料を先に読み切る工程は不要だが、該当する必読資料は依存する判断より前に取得する。
 配布・初期化の境界は bootstrap/distribution-contract.md。導入済みのSkillsやMCPは固定版を照合し、異なる版を混在させない。
 取得経路は [bootstrap/acquisition.md](bootstrap/acquisition.md)。Gitを優先し、連携なしの場合は認証不要のWeb取得を試す。版の固定と必要資料の取得を別々に確認する。構成は [INDEX.md](INDEX.md) または固定版のtreeから探索する。
 1. 共通利用URL https://github.com/708san/engineering-forge/tree/current を渡されたら、currentの完全なコミットを取得し、そのコミットを固定して本書と必要資料を読む。利用者に版指定を要求しない。明示された旧タグ・コミットは尊重する。取得不能なら利用可能な資料を求め、mainや開発中の版に黙って切り替えない。取得した版を対象側に記録する。詳細は bootstrap/current.md。
@@ -28,6 +31,7 @@ Forgeの第一の生成物は対象プロジェクト固有の制作基盤であ
 |---|---|
 | 利用者・環境の理解と質問 | bootstrap/context-discovery.md |
 | 実構築・継続品質・自律改善・引継ぎ | bootstrap/engineering-cycle.md |
+| 工学知識の選択・深掘り（判断別の案内） | knowledge/README.md / knowledge/practical-engineering.md |
 | 工学的判断・統合開発戦略（必要時） | knowledge/engineering-practice.md |
 | 能力に基づく永続化・継続開発 | bootstrap/continuity.md |
 | 共通URL・参照版・更新方針 | bootstrap/current.md |
@@ -40,7 +44,9 @@ Forgeの第一の生成物は対象プロジェクト固有の制作基盤であ
 | 日常運用・引き継ぎ・フィードバック | OPERATE.md / bootstrap/feedback.md |
 | 利用者向け開始手順・環境確認 | bootstrap/quickstart.md |
 | 導入差分・安全な統合候補 | bootstrap/integration.md |
-| エージェント設定・配布 | bootstrap/agent-adapters.md / bootstrap/distribution.md |
+| エージェント・専門手順・配布 | bootstrap/agent-adapters.md / bootstrap/skill-adapters.md / bootstrap/distribution.md |
+| 協働・統合の専門設計 | knowledge/collaborative-engineering.md |
+| 制作基盤の要件と現物の対応点検 | bootstrap/foundation-review.md |
 | 引き継ぎ・変更影響・進捗 | bootstrap/handoff.md / bootstrap/change-impact.md / bootstrap/progress.md |
 | 共通レコード・保護比較・作業契約 | bootstrap/records.md / bootstrap/session.md |
 | 改善試行・知識の再利用 | bootstrap/adaptation.md / knowledge/README.md |

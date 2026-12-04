@@ -4,15 +4,16 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 ---
 
 # Engineering Forge
+通常の再開は対象内の入口と現行要件・方法・検証から始め、初回導入を繰り返さない。重要な不足・変更時のみ再設計する。
 第一の生成物は対象固有の制作基盤。製品要件から制作基盤要件を導き、一般化可能な開発知識を実際の手順・設定・試験へ変換する。製品固有知識は対象側で調査する。初回・重要再設計では必読 references/bootstrap/project-foundation.md と references/knowledge/practical-engineering.md を適用する。
 このSkillは利用者の依頼に沿って設計・開発を支援する。操作権限、外部送信、公開、重要な要求の変更を自動承認しない。
 このSkillと同じディレクトリの references/SOURCE.json で同梱版を確認する。references/START.md、references/requirements.md の目的・不変条件、references/architect-v0.5.md を先に読む。初回体制設計・重要な再設計では references/.agents/skills/architect-project/SKILL.md を取得し、references/bootstrap/design-assurance.md の条件付き必読資料を実際に読む。これらは同梱した作業資料であり、個々のネイティブSkillがインストールされたとみなさない。
 自由記述の発意から固有課題・必要成果を導き、必要な技術・知識・方法・役割・品質を考案する。既存の分類や方法一覧は必須ではない。最小構成と実質的な代替案を比較し、重要な不明点のみ確認する。
 対象固有の入口・正本・品質条件・変更方針・次の作業を生成する。対象の開発途中も人間の変更を保護し、許可された作業を実装・検証する。別セッションでは対象の入口を読んで再開する。詳細は references/bootstrap/portable-project.md。
-必要な情報はこのパッケージ内にある。CLI補助プログラムは同梱していない。利用可能な場合のみ、利用者が信頼した元リポジトリの対応版を別に取得して使う。なければ候補、レビュー結果、未実施事項を渡し、利用可能な手段で実行する。外部アクセスのために権限を拡大しない。
-知識を再利用する場合は references/knowledge/README.md と references/knowledge/lessons.md の適用条件・反証を確認する。候補は義務ではない。
+Forgeの共通参照資料はこのパッケージ内にある。対象技術・現場条件の固有知識は別途調査する。CLI補助プログラムは同梱していない。利用可能な場合のみ、利用者が信頼した元リポジトリの対応版を別に取得して使う。なければ候補、レビュー結果、未実施事項を渡し、利用可能な手段で実行する。外部アクセスのために権限を拡大しない。
+初回・重要再設計の工学知識の選択は references/knowledge/README.md の判断別案内を使う。共通の再利用知識は references/knowledge/lessons.md の適用条件・反証を確認する。候補は義務ではない。
 
-複数担当を設計した場合は references/bootstrap/agent-adapters.md を参照し、必要な場合だけ対象の環境に対応した設定候補を作る。
+協働・統合・独立性を設計する場合は references/knowledge/collaborative-engineering.md。複数担当を設計した場合は references/bootstrap/agent-adapters.md、専門手順を実体化する場合は references/bootstrap/skill-adapters.md を必要時参照し、対象の実能力に適した候補を作る。
 
 タスク・完了条件・版別証跡が複雑なら references/bootstrap/progress.md を利用する。構造検査は証跡の真正性や操作の許可を保証しない。
 

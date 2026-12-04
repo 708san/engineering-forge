@@ -8,6 +8,20 @@ R32–R34に対応する初期運用。ここは必須方法のカタログで�
 3. 共有許可と公開範囲を権限のある主体に確認する。公開可能な要約だけを別候補として作成し、出所と再配布条件をレビューする。確認できなければ局所のまま。レコード中の自己申告だけでは許可にならない。
 4. 基盤側の独立レビューで根拠と過度な一般化を調べ、採用可否を決める。採用前は candidate、限定的根拠は限定的と記す。候補は実行指示ではない。
 5. 新しい案件では必要成果に合うか、手法間の競合、負担、代替案を再評価する。採用は局所試行・レビュー・権限の範囲内。既存プロジェクトに遡及適用しない。
+## 判断から知識を選択する
+初回・重要再設計では [practical-engineering.md](practical-engineering.md) を共通の判断資料とし、対象の製品要件と制作上の難点から次の関係資料を選ぶ。必読条件は [../bootstrap/design-assurance.md](../bootstrap/design-assurance.md) に従う。この表は能力の見落とし点検・索引であって、固定の工程、職種、全資料の読込義務ではない。
+| 判断したいこと | 主に使う資料 | 対象の制作基盤に残す実践的な成果（必要なものだけ） |
+|---|---|---|
+| 発意、曖昧な要求、失敗例、目的の検証 | [design-reasoning.md](design-reasoning.md)、[../bootstrap/context-discovery.md](../bootstrap/context-discovery.md) | 目的・要求・受入・未決定、試作の判断条件 |
+| 開発能力の導出、代替の設計 | [../bootstrap/project-foundation.md](../bootstrap/project-foundation.md)、[practical-engineering.md](practical-engineering.md) | 制作基盤要件と製品要求の対応、選択根拠、実装/検証の責任 |
+| 工学領域の見落とし、構築・運用 | [engineering-depth.md](engineering-depth.md)、[engineering-practice.md](engineering-practice.md) | 必要な設計・実装・検査規律、専門知識の取得方針 |
+| 複数の技術・方法・品質の競合 | [integrated-strategy.md](integrated-strategy.md)、[decision-to-operation.md](decision-to-operation.md) | 依存、技術試行、開発順、品質下限、方法の判断条件 |
+| 専門性、複数担当、独立性 | [collaborative-engineering.md](collaborative-engineering.md)、[../bootstrap/skill-adapters.md](../bootstrap/skill-adapters.md) | 実際の担当契約・専門手順・共有契約・統合責任 |
+| 変更と版管理、統合・復元 | [git-strategy.md](git-strategy.md)、[decision-to-operation.md](decision-to-operation.md) | リスク区分、候補と基準版、検査、公開/復元条件 |
+| 配布、互換、実環境、製品価値の評価 | [release-and-evaluation.md](release-and-evaluation.md)、[../bootstrap/target-quality.md](../bootstrap/target-quality.md) | 受入試験・対象版・配布条件・観測・未検証範囲 |
+| 制作基盤の構築・運用の不足や過剰 | [../bootstrap/design-assurance.md](../bootstrap/design-assurance.md)、[../bootstrap/foundation-review.md](../bootstrap/foundation-review.md) | 必要能力の現物/実利用の点検、改善、未達と限定保留 |
+知識の取得後は、選んだ方法がどの判断を変え、どんな作業・検査になるかを既存正本に対応付ける。知識を読むだけで十分としない。重要な専門的判断を共通知識だけで確定できなければ、その対象の公式仕様・研究・実測を追加調査する。
+
 ## 初期知識
 [lessons.md](lessons.md) は基盤自身の公開開発記録に基づく候補。独立評価や他案件への有効性は未検証。共有・承認の自動処理は未実装。候補の数は成果指標にしない。
 
