@@ -236,6 +236,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `tests/test_environment.py`
 - `tests/test_evaluate.py`
 - `tests/test_foundation_calibration.py`
+- `tests/test_foundation_local.py`
 - `tests/test_foundation_review.py`
 - `tests/test_guard.py`
 - `tests/test_guidance_pack.py`
