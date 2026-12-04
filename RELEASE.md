@@ -1,4 +1,4 @@
-# Engineering Forge v0.18.0-preview.11
+# Engineering Forge v0.18.0-preview.12 候補（未公開）
 個人実運用評価版。中核はAI・ツール非依存。重点試用例はChatGPTとCodexで、他環境の動作認証は未実施。
 ## 使い方
 通常は共通URL https://github.com/708san/engineering-forge/tree/current と自然言語の依頼だけで開始する。再現性が必要なら固定タグを指定する。詳しくは bootstrap/quickstart.md。生成先には必要な開発体制・仕様・作業入口だけを残す。通常の継続開発にForgeの常時参照は不要。
@@ -35,3 +35,6 @@ CAL-03の公開校正（目的逸脱の検出、162通りの組合せ、独立�
 
 ## preview.11 — 実運用前の工学・開発戦略強化
 工学18領域、Git/非Gitの変更戦略、統合開発戦略、配布・移行・分野固有の品質評価、8 Skillsを改良。U01–18の対応表を追加。基準候補 d78686c7c4734123f41bdf192e8f57f98a98ea5f の231基盤回帰試験は4環境成功（46909025720）。公開校正は独立AIの性能比較ではない。詳細は evaluation/operational-readiness.md。今回の版自身の回帰・配布照合・公開タグ確認後のみcurrentへ反映。個人実運用評価版であり正式安定版、独立認証、main統合ではない。
+
+## preview.12 候補 — 配布・導入の拡張
+認証不要取得経路・共通索引、Skillsと固定版MCPの資料共有、ローカル検査、最小資料専用ランタイム、HTTP接続候補、複合配布の自動生成を追加。公開HTTP・ChatGPT実機・独立評価は未実証。公開は専用リリースブランチの全試験成功時のみ。currentの更新は別途管理者が確認する。

@@ -1,0 +1,88 @@
+"""Test a real loopback HTTP server from the minimal distribution, no public listener."""
+import asyncio
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+import httpx
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from forge_release_candidate import build_candidate, runtime_entries, RUNTIME, PACKAGE
+
+
+async def main():
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        dest, runtime = root / "candidate", root / "runtime"
+        runtime.mkdir()
+        meta = build_candidate(ROOT, "HEAD", dest)
+        pin = meta["source_commit"]
+        for path, data in runtime_entries((dest / RUNTIME).read_bytes(), pin).items():
+            (runtime / path).write_bytes(data)
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        url = f"http://127.0.0.1:{port}/mcp"
+        token = secrets.token_urlsafe(32)
+        args = [sys.executable, "-E", "-s", "-B", str(runtime / "forge_mcp_http.py"),
+                "--package", str(dest / PACKAGE), "--commit", pin, "--sha256",
+                meta["files"][PACKAGE], "--port", str(port)]
+        env = {**os.environ, "FORGE_MCP_GATEWAY_TOKEN": token}
+        proc = subprocess.Popen(args, cwd=runtime, env=env)
+        try:
+            async with httpx.AsyncClient(trust_env=False, timeout=5) as client:
+                for _ in range(100):
+                    if proc.poll() is not None:
+                        raise RuntimeError("HTTP server exited")
+                    try:
+                        response = await client.post(url, content=b"{}")
+                        break
+                    except httpx.ConnectError:
+                        await asyncio.sleep(0.1)
+                else:
+                    raise RuntimeError("HTTP server not ready")
+                assert response.status_code == 401, response.status_code
+                assert (await client.post(url, headers={"Authorization":"Bearer wrong"}, content=b"{}")).status_code == 401
+                auth = {"Authorization":"Bearer " + token}
+                assert (await client.post(url, headers={**auth, "Origin":"https://evil.invalid"}, content=b"{}")).status_code == 403
+                assert (await client.post(url, headers={**auth, "Host":"evil.invalid"}, content=b"{}")).status_code == 421
+                assert (await client.post(url, headers=auth, content=b"x"*(256*1024+1))).status_code == 413
+            async with streamablehttp_client(url, headers=auth) as (read, write, _):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    names = {t.name for t in (await session.list_tools()).tools}
+                    assert names == {"get_version", "get_start", "list_resources", "read_resource",
+                                     "search_knowledge", "compare_skills_manifest", "get_capabilities"}, names
+                    async def call(name, args):
+                        result = await session.call_tool(name, args)
+                        assert not result.isError, result
+                        return result.structuredContent or json.loads(result.content[0].text)
+                    v = await call("get_version", {})
+                    assert v["source_commit"] == pin
+                    caps = await call("get_capabilities", {})
+                    assert caps["transport"] == "streamable-http" and caps["inbound_http"]
+                    assert not caps["project_read"] and not caps["project_write"] and not caps["validation_tools"]
+                    start = await call("get_start", {"source_commit":pin})
+                    assert "Engineering Forge" in start["content"]
+                    for p, path in [("0"*40,"START.md"),(pin,"../secret")]:
+                        result = await session.call_tool("read_resource", {"source_commit":p,"path":path})
+                        assert result.isError
+            print("Private HTTP MCP passed: seven tools, pin, unauthorized/origin/host/size rejection")
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

@@ -6,9 +6,13 @@ from forge_catalog import Catalog, PackageCatalog
 ROOT = Path(__file__).resolve().parent
 
 
-def make_server(catalog, checks_available=False):
+def make_server(catalog, checks_available=False, *, transport='stdio', port=8765):
+    if transport not in ('stdio', 'streamable-http') or (transport != 'stdio' and checks_available):
+        raise ValueError('HTTP is reference-only')
     from mcp.server.fastmcp import FastMCP
-    server = FastMCP("engineering-forge", instructions=(
+    options = {} if transport == 'stdio' else {
+        "host": "127.0.0.1", "port": port, "stateless_http": True, "json_response": True}
+    server = FastMCP("engineering-forge", **options, instructions=(
         "Call get_version then get_start; pin that source_commit for all reads. "
         "Read the required core documents. This is a local snapshot, not verified current. "
         "Use Forge only when requested; no tool grants project authority."))
@@ -47,9 +51,10 @@ def make_server(catalog, checks_available=False):
     @server.tool()
     def get_capabilities() -> dict:
         """Report actual server features, not host permissions or approval."""
-        return {"source_commit": catalog.commit, "transport": "stdio",
+        return {"source_commit": catalog.commit, "transport": transport,
                 "read_references": True, "literal_search": True,
                 "project_read": False, "project_write": False, "network": False,
+                "outbound_network_tools": False, "inbound_http": transport != "stdio",
                 "validation_tools": checks_available, "remote_current_verified": False,
                 "host_authority_verified": False}
 

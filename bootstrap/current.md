@@ -17,3 +17,5 @@ Engineering Forgeの共通入口: https://github.com/708san/engineering-forge/tr
 
 ## 配布先の更新
 [delivery-update.md](delivery-update.md) に従い同一固定コミットから配布候補を生成する。管理者の更新とAI利用中の版固定を分離し、MCPから更新・インストール・対象リポジトリへのアクセスを行わない。
+
+preview.12候補の配布一式は明示的な release/v0.18-preview.12 ブランチのプッシュでのみ公開可能。MCP・HTTP・既存回帰の4環境試験、候補生成・照合、認証なしcurrent観測、公開時の再生成と候補ダイジェスト一致を要求する。公開ジョブはcurrentを変更しない。管理者は別の既存回帰試験結果と公開資産・タグの一致を確認してから非強制更新する。開発ブランチでは公開しない。

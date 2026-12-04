@@ -19,5 +19,7 @@ Gitソース版: forge_mcp.py --ref <固定コミット>。従来のローカル
 
 ## 同一版の配布候補の自動生成
 python -B forge.py release-candidate prepare --ref <固定コミット> --output-dir <新規ディレクトリ> で Skills ZIP、DELIVERY.json、最小MCPランタイムZIP、RELEASE-CANDIDATE.json、SHA256SUMS.txt を生成。verify <ディレクトリ> --commit <SHA> --manifest-sha256 <独立取得したSHA256> で一式を照合する。候補メタデータは正式承認や署名ではない。
-最小MCPランタイムは7ファイル（Pythonコード6件と依存指定）で、Git操作、更新管理、プロジェクト検査の実装を同梱しない。信頼済み版の検証後に、組織の許可された環境で展開・依存導入し forge_mcp_package.py --package <Skills ZIP> --commit <SHA> --sha256 <ZIP SHA256> から起動する。MCP SDKの直接依存は1.30.0固定、推移依存の完全固定・隔離は別途。管理者が新しい版を別に配布し、既存セッションを勝手に更新しない。
+最小MCPランタイムは8ファイル（Pythonコード7件と依存指定）で、Git操作、更新管理、プロジェクト検査の実装を同梱しない。信頼済み版の検証後に、組織の許可された環境で展開・依存導入し forge_mcp_package.py --package <Skills ZIP> --commit <SHA> --sha256 <ZIP SHA256> から起動する。MCP SDKの直接依存は1.30.0固定、推移依存の完全固定・隔離は別途。管理者が新しい版を別に配布し、既存セッションを勝手に更新しない。
 開発ブランチではMCP4環境試験と候補ジョブ内回帰試験後にCI（継続的インテグレーション）成果物として7日間保存。別の4環境回帰試験も正式リリース前に確認する。これは公開タグ・current・ホストへのインストールを変更しない候補生成。GitHub Actionsからの取得にはサービス側の権限が必要なことがある。現行のリリース手順・公開条件は保持し、正式配布の有効化は別途行う。
+
+HTTP接続の開発候補は [mcp-http.md](mcp-http.md)。外部公開なしで実プロトコルを検証する。配布ランタイムと資料ZIPを同一版で更新し、旧版は別途保持する。

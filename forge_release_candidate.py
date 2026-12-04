@@ -19,7 +19,7 @@ MANIFEST = "RELEASE-CANDIDATE.json"
 CHECKSUMS = "SHA256SUMS.txt"
 RUNTIME_META = "RUNTIME-SOURCE.json"
 FILES = (PACKAGE, DESCRIPTOR, RUNTIME)
-RUNTIME_FILES = ("forge_mcp_package.py", "forge_mcp.py", "forge_catalog.py",
+RUNTIME_FILES = ("forge_mcp_package.py", "forge_mcp_http.py", "forge_mcp.py", "forge_catalog.py",
                  "forge_sources.py", "forge_package_check.py", "forge_json.py",
                  "requirements-mcp-runtime.txt")
 LIMIT = 16 * 1024 * 1024
