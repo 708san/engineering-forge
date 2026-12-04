@@ -50,3 +50,38 @@ class ActivationSalesTests(unittest.TestCase):
             self.assertFalse((base/".git").exists())
             self.assertFalse((base/"forge.py").exists())
             print("Activation self-trial replay: protected requirements and tests, five initial failures, four then six successful tests")
+
+    def test_detached_project_extension_preserves_original_contract(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            for name,digest in HASHES.items():
+                raw=(CASE/name).read_bytes()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(),digest,name)
+                (base/name).write_bytes(raw)
+            env={k:v for k,v in os.environ.items() if k not in ("PYTHONPATH","PYTHONHOME")}
+            env["PATH"]=str(base/"no-git")
+            def run():
+                return subprocess.run([sys.executable,"-E","-s","-B","-m","unittest","discover",
+                    "-s",".","-p","test_*.py","-v"],cwd=base,env=env,
+                    capture_output=True,text=True,timeout=15)
+            initial=run()
+            self.assertEqual(initial.returncode,0,initial.stderr)
+            self.assertIn("Ran 6 tests",initial.stderr)
+            # A scripted new regression, not a new AI session. Reuse the local tests
+            # as the executable contract rather than importing Forge.
+            (base/"test_resume.py").write_text(
+                "import unittest\nfrom pathlib import Path\n"
+                "class ResumeContract(unittest.TestCase):\n"
+                "    def test_local_entrypoint(self):\n"
+                "        self.assertIn('METHOD.md', Path('DEVELOP.md').read_text(encoding='utf-8'))\n"
+                "        self.assertIn('整数円', Path('METHOD.md').read_text(encoding='utf-8'))\n",encoding="utf-8")
+            extended=run()
+            self.assertEqual(extended.returncode,0,extended.stderr)
+            self.assertIn("Ran 7 tests",extended.stderr)
+            status=base/"STATUS.md"
+            status.write_text(status.read_text(encoding="utf-8")+"\n隔離再実行: 6件、追加入口検査後7件成功。取消・訂正は未決定。\n",encoding="utf-8")
+            for name,digest in HASHES.items():
+                if name!="STATUS.md":
+                    self.assertEqual(hashlib.sha256((base/name).read_bytes()).hexdigest(),digest,name)
+            self.assertFalse((base/"forge.py").exists())
+            self.assertFalse((base/".git").exists())
