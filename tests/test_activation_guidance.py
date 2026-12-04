@@ -33,3 +33,14 @@ class ActivationGuidanceTests(unittest.TestCase):
         self.assertIn("knowledge/integrated-strategy.md", REFERENCES)
         self.assertIn("../knowledge/integrated-strategy.md", activation)
         self.assertIn("要求起点の体制実構築点検", activation)
+
+    def test_unseen_evaluation_protocol_links(self):
+        first=(ROOT/"evaluation/first-use.md").read_text(encoding="utf-8")
+        record=(ROOT/"evaluation/run-record.md").read_text(encoding="utf-8")
+        evaluation=(ROOT/"evaluation-v0.5.md").read_text(encoding="utf-8")
+        for path in ("evaluation/first-use.md","evaluation/run-record.md","evaluation-v0.5.md"):
+            self.assertIn(path,REFERENCES)
+        self.assertIn("未見案件の実行用プロトコル",first)
+        self.assertIn("評価資料の漏洩",record)
+        self.assertIn("evaluation/first-use.md",evaluation)
+        self.assertIn("プロトコルの追加は実施結果ではない",evaluation)
