@@ -22,6 +22,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
+      - name: Update vulnerable Python 3.11 bootstrap tooling
+        if: matrix.python == '3.11'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' > "$RUNNER_TEMP/forge-bootstrap-requirements.txt"
+          python -m pip install --only-binary=:all: --require-hashes --no-deps -r "$RUNNER_TEMP/forge-bootstrap-requirements.txt"
       - run: python -m pip install -r requirements-mcp.txt
       - name: Audit resolved Python dependencies before integration
         shell: bash
