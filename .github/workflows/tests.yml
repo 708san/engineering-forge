@@ -1,7 +1,7 @@
 name: Forge tests
 on:
   push:
-    branches: [main, 'feature/**', 'release/v0.18-preview.11', 'release/v0.18-preview.13']
+    branches: [main, 'feature/**', 'release/v0.18-preview.11', 'release/v0.18-preview.13', 'release/v0.18-preview.14']
   pull_request:
     branches: [main]
 permissions:

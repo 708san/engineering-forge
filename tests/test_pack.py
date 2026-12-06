@@ -89,3 +89,15 @@ class PackTests(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         build(self.repo)
+
+    def test_release_identity_agrees_with_distribution_and_entrypoints(self):
+        version = json.loads((ROOT / 'distribution/plugin.json').read_text())['version']
+        tag = 'v' + version
+        for name in ('START.md', 'README.md', 'OPERATE.md', 'RELEASE.md'):
+            self.assertIn(tag, (ROOT / name).read_text(encoding='utf-8').split('\n\n', 1)[0] if name == 'START.md' else (ROOT / name).read_text(encoding='utf-8'))
+        branch = 'release/v' + version.replace('.0-preview.', '-preview.')
+        for name in ('.github/workflows/tests.yml', '.github/workflows/mcp-tests.yml'):
+            self.assertIn(branch, (ROOT / name).read_text(encoding='utf-8'))
+        workflow = (ROOT / '.github/workflows/mcp-tests.yml').read_text(encoding='utf-8')
+        self.assertIn('tag=' + tag, workflow)
+        self.assertIn('refs/heads/' + branch, workflow)

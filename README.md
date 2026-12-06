@@ -2,7 +2,7 @@
 
 利用者の意向・開発スタイル・プロダクト・実能力から固有の開発体制を設計・構築し、実際のソフトウェア開発で利用・検証・改善する開発基盤。従来の設計名は Development Harness。
 
-**このソース: v0.18.0-preview.13（個人実運用評価用。公開状態はcurrentと固定リリースで確認。重点試用環境はChatGPT・Codex。安定版ではない）。**
+**このソース: v0.18.0-preview.14（個人実運用評価用。公開状態はcurrentと固定リリースで確認。重点試用環境はChatGPT・Codex。安定版ではない）。**
 
 **[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
@@ -104,3 +104,6 @@ https://github.com/708san/engineering-forge/tree/current
 
 ## 環境適応・実利用の強化（preview.13）
 [環境適応](bootstrap/adaptive-operations.md)・[初回導入と実利用](bootstrap/activation.md)・[対象側の品質統制](bootstrap/target-quality.md) を共通化。任意の非Git保存・照合・復元、環境調査、対象側検査、比較記録の集計を追加。通常利用は共通URLと自然言語で開始し、既存案件は無断更新しない。[同一会話の実作業自己試行](evaluation/activation-sales-observation.md) は独立比較や別会話再開の実証ではない。
+
+## 要求起点の工学・実効性強化（preview.14候補）
+工学知識から対象固有の方法・責任・実際の検査を導き、要求の変更時には開発体制も再評価する。安全な配布ファイル読込、HTTP受信制限、既知脆弱性検査、開始契約の独立指紋照合、評価根拠の保持、設計候補の任意関係抽出を強化。個人実運用評価版の公開条件は [評価記録](evaluation/operational-readiness.md) と [更新方針](bootstrap/current.md) を参照。正式受入・独立AI比較・ネイティブ実機の未達は維持する。

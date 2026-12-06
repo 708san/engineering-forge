@@ -1,7 +1,7 @@
 name: Forge MCP integration
 on:
   push:
-    branches: ['feature/**', 'release/v0.18-preview.13']
+    branches: ['feature/**', 'release/v0.18-preview.14']
   pull_request:
     branches: [main]
 permissions:
@@ -127,15 +127,15 @@ jobs:
             python -c 'import re,sys; x=sys.argv[1]; assert re.fullmatch(r"[0-9a-f]{40}\trefs/heads/current",x),x; print("Current observed via public Git:",x.split()[0])' "$result"
           fi
 
-  publish-preview13:
+  publish-preview14:
     needs: [stdio, candidate, observe-public-current]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v0.18-preview.13' && github.repository == '708san/engineering-forge'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v0.18-preview.14' && github.repository == '708san/engineering-forge'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     concurrency:
-      group: forge-publish-preview13
+      group: forge-publish-preview14
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -163,12 +163,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag=v0.18.0-preview.13
+          tag=v0.18.0-preview.14
+          python -c 'import json,sys; assert "v"+json.load(open("distribution/plugin.json"))["version"]==sys.argv[1], "release/package version mismatch"' "$tag"
           status=0
           git ls-remote --exit-code --tags origin "refs/tags/$tag" || status=$?
           test "$status" = 2
           dest="$RUNNER_TEMP/release"
-          gh release create "$tag" "$dest/engineering-forge-skills.zip" "$dest/engineering-forge-mcp-runtime.zip" "$dest/engineering-forge-local-plugin.zip" "$dest/DELIVERY.json" "$dest/RELEASE-CANDIDATE.json" "$dest/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Engineering Forge v0.18.0-preview.13" --notes-file RELEASE.md
+          gh release create "$tag" "$dest/engineering-forge-skills.zip" "$dest/engineering-forge-mcp-runtime.zip" "$dest/engineering-forge-local-plugin.zip" "$dest/DELIVERY.json" "$dest/RELEASE-CANDIDATE.json" "$dest/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Engineering Forge v0.18.0-preview.14" --notes-file RELEASE.md
           downloaded="$RUNNER_TEMP/release-roundtrip"
           mkdir "$downloaded"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$downloaded"
