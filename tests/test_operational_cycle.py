@@ -1,7 +1,7 @@
 import copy
 from pathlib import Path
 import unittest
-from forge_cycle import inspect, CAPABILITIES
+from forge_cycle import inspect, CAPABILITIES, start_digest
 from forge_sources import REFERENCES
 from forge_catalog import CORE
 
@@ -98,3 +98,56 @@ class OperationalCycleTests(unittest.TestCase):
         x["start"]["impact_ids"].append("design-2")
         x["close"]["impact"].append({"id":"design-2","state":"unchanged","reference":"review-r2"})
         self.assertEqual(inspect(x, retained)["close_assessment"], "recorded_candidate")
+
+    def test_independent_start_pin_rejects_mutated_observation_and_baseline(self):
+        x = observed()
+        retained = copy.deepcopy(x["start"])
+        pin = start_digest(retained)
+        x["start"]["authority"] = "expanded authority"
+        retained["authority"] = "expanded authority"
+        self.assertEqual(inspect(x, retained)["close_assessment"], "recorded_candidate")
+        with self.assertRaisesRegex(ValueError, "retained start digest"):
+            inspect(x, retained, expected_start_digest=pin)
+
+    def test_pinned_start_allows_additional_checks_without_authority_claim(self):
+        x = observed()
+        retained = copy.deepcopy(x["start"])
+        pin = start_digest(retained)
+        x["start"]["check_ids"].append("test-2")
+        x["close"]["checks"].append({"id":"test-2","state":"pass","revision":"r2","reference":"log-2"})
+        r = inspect(x, retained, expected_start_digest=pin)
+        self.assertEqual(r["close_assessment"], "recorded_candidate")
+        self.assertTrue(r["retained_start_digest_matched"])
+        self.assertEqual(r["retained_start_sha256"], pin)
+        self.assertNotEqual(r["start_sha256"], pin)
+        self.assertFalse(r["authority_verified"])
+        self.assertFalse(r["formal_acceptance_verified"])
+
+    def test_pin_requires_baseline_and_valid_digest(self):
+        x = observed()
+        retained = copy.deepcopy(x["start"])
+        pin = start_digest(retained)
+        with self.assertRaises(ValueError):
+            inspect(x, expected_start_digest=pin)
+        with self.assertRaises(ValueError):
+            inspect(x, retained, expected_start_digest="")
+        self.assertFalse(inspect(x, retained)["retained_start_digest_matched"])
+
+    def test_start_pin_cli(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        x = observed()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            observation, retained = base/"cycle.json", base/"start.json"
+            observation.write_text(json.dumps(x), encoding="utf-8")
+            retained.write_text(json.dumps(x["start"]), encoding="utf-8")
+            cmd = [sys.executable, "-B", str(ROOT/"forge.py"), "cycle", str(observation),
+                   "--retained-start", str(retained), "--expect-start"]
+            ok = subprocess.run([*cmd, start_digest(x["start"])], capture_output=True, text=True, timeout=20)
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertTrue(json.loads(ok.stdout)["retained_start_digest_matched"])
+            bad = subprocess.run([*cmd, "0"*64], capture_output=True, text=True, timeout=20)
+            self.assertEqual(bad.returncode, 1)

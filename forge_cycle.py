@@ -1,5 +1,7 @@
 """Optional data-only review of development-cycle observations, not semantic assurance."""
 import argparse
+import hashlib
+import re
 import json
 import sys
 from forge_json import load
@@ -39,7 +41,18 @@ def ids(values, label):
     return set(values)
 
 
-def inspect(doc, retained_start=None):
+def start_digest(start):
+    """Fingerprint the declared start contract, not its approval or authority."""
+    return hashlib.sha256(json.dumps(start, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+
+
+def inspect(doc, retained_start=None, *, expected_start_digest=None):
+    if expected_start_digest is not None:
+        if (retained_start is None or not isinstance(expected_start_digest, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", expected_start_digest)
+                or start_digest(retained_start) != expected_start_digest):
+            raise ValueError("independently retained start digest required and must match")
     object_fields(doc, ("capabilities", "start", "close"), "cycle")
     caps = doc["capabilities"]
     object_fields(caps, CAPABILITIES, "capabilities")
@@ -107,6 +120,9 @@ def inspect(doc, retained_start=None):
     return {"capability_gaps": gaps, "start_gaps": start_gaps,
             "close_gaps": problems, "improvement_followup": improvements,
             "retained_start_compared": retained_start is not None,
+            "start_sha256": start_digest(s),
+            "retained_start_sha256": start_digest(retained_start) if retained_start is not None else None,
+            "retained_start_digest_matched": expected_start_digest is not None,
             "start_contract_gaps": contract_gaps,
             "start_assessment": "review_required" if gaps or start_gaps or contract_gaps else "recorded_candidate",
             "close_assessment": "not_submitted" if close is None else (
@@ -119,11 +135,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("observation")
     p.add_argument("--retained-start", help="separately retained original start contract JSON")
+    p.add_argument("--expect-start", help="independently retained SHA-256 of original start contract")
     a = p.parse_args()
     try:
-        r = inspect(load(a.observation), load(a.retained_start) if a.retained_start else None)
+        r = inspect(load(a.observation), load(a.retained_start) if a.retained_start else None,
+                    expected_start_digest=a.expect_start)
         print(json.dumps(r, ensure_ascii=False, indent=2))
-    except (OSError, ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError, RecursionError) as exc:
         print("cycle review blocked: " + str(exc), file=sys.stderr)
         return 1
     return 2 if "review_required" in (r["start_assessment"], r["close_assessment"]) else 0
