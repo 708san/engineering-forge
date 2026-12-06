@@ -117,10 +117,17 @@ def assess(plan,records,expected_plan_digest):
             summary["reviewable"]+=int(reviewable)
             rows.append({"case_id":k[0],"repeat":k[1],"condition":c,"status":status,
                          "outcomes":outcomes,"critical":critical,"axes":axes,
+                         "run_reference":r["reference"] if r else None,
+                         "observation_references":{
+                             group:{name:r[group].get(name,{}).get("reference") if r else None
+                                    for name in names}
+                             for group,names in (("outcomes",pair["outcomes"]),("critical",CRITICAL),("axes",AXES))},
                          "assessment":"recorded_review_candidate" if reviewable else "review_required"})
     paired=[]
-    for k in sorted(expected):
-        subset=[x for x in rows if (x["case_id"],x["repeat"])==k]
+    # Rows are emitted in plan-pair order, then condition order.
+    # Avoid scanning the entire result for every repeated trial.
+    for offset,k in enumerate(sorted(expected)):
+        subset=rows[offset*len(conditions):(offset+1)*len(conditions)]
         # No aggregate or winner for a partial/failed/critical pair.
         paired.append({"case_id":k[0],"repeat":k[1],
                        "all_conditions_reviewable":all(x["assessment"]=="recorded_review_candidate" for x in subset)})

@@ -63,3 +63,29 @@ class EvaluationTests(unittest.TestCase):
         self.records[0]["outcomes"]["resume"]={"value":"met","reference":""}
         with self.assertRaises(ValueError):
             assess(self.plan,self.records,self.pin)
+
+    def test_observation_references_survive_projection_and_missing_is_explicit(self):
+        self.records[0]["reference"]="run-a"
+        self.records[0]["outcomes"]["intent"]["reference"]="evidence-a"
+        self.records[0]["axes"].pop("quality")
+        r=assess(self.plan,self.records[:1],self.pin)
+        first,missing=r["rows"]
+        self.assertEqual(first["run_reference"],"run-a")
+        self.assertEqual(first["observation_references"]["outcomes"]["intent"],"evidence-a")
+        self.assertIsNone(first["observation_references"]["axes"]["quality"])
+        self.assertIsNone(missing["run_reference"])
+        self.assertIsNone(missing["observation_references"]["critical"][CRITICAL[0]])
+        self.assertFalse(r["observations_authenticity_verified"])
+
+    def test_multiple_repeats_preserve_pair_boundaries(self):
+        pair=copy.deepcopy(self.plan["pairs"][0])
+        pair["repeat"]=2
+        self.plan["pairs"].insert(0,pair)
+        more=copy.deepcopy(self.records)
+        for record in more:
+            record["repeat"]=2
+        # The first repeat is complete, the second lacks the skills run.
+        r=assess(self.plan,[more[0],*reversed(self.records)],digest(self.plan))
+        self.assertEqual([(x["repeat"],x["all_conditions_reviewable"]) for x in r["pairs"]],
+                         [(1,True),(2,False)])
+        self.assertEqual(r["conditions"]["skills"]["missing"],1)
