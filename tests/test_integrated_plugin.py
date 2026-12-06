@@ -6,7 +6,7 @@ import unittest
 import zipfile
 from forge_plugin import integrated, remote_config, INNER, META
 from forge_release_candidate import build_candidate, PACKAGE, INTEGRATED, check_candidate
-from forge_sources import PREFIX
+from forge_sources import PREFIX, committed_blob
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +24,10 @@ class PluginTests(unittest.TestCase):
                         self.assertEqual(source.read(name), local.read(name))
                 self.assertEqual(local.read(INNER), (dest / PACKAGE).read_bytes())
                 self.assertEqual(json.loads(local.read("plugin.json"))["version"], json.loads(source.read("plugin.json"))["version"])
-                self.assertEqual(json.loads(source.read("plugin.json"))["version"], "0.18.0-preview.13")
+                # Compare against the pinned source, not an obsolete release literal.
+                # The separate release identity test checks the public tag and entrypoints.
+                expected = json.loads(committed_blob(ROOT, commit, "distribution/plugin.json"))["version"]
+                self.assertEqual(json.loads(source.read("plugin.json"))["version"], expected)
                 cfg = json.loads(local.read("mcp.json"))["mcpServers"]["engineering_forge"]
                 self.assertEqual(cfg["type"], "stdio")
                 self.assertIn(commit, cfg["args"])

@@ -95,6 +95,9 @@ class PackTests(unittest.TestCase):
         tag = 'v' + version
         for name in ('START.md', 'README.md', 'OPERATE.md', 'RELEASE.md'):
             self.assertIn(tag, (ROOT / name).read_text(encoding='utf-8').split('\n\n', 1)[0] if name == 'START.md' else (ROOT / name).read_text(encoding='utf-8'))
+        # This workflow intentionally publishes only the explicitly named preview.
+        import re
+        self.assertRegex(version, r"^\d+\.\d+\.0-preview\.[1-9]\d*$")
         branch = 'release/v' + version.replace('.0-preview.', '-preview.')
         for name in ('.github/workflows/tests.yml', '.github/workflows/mcp-tests.yml'):
             self.assertIn(branch, (ROOT / name).read_text(encoding='utf-8'))
