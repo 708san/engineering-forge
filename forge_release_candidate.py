@@ -11,6 +11,7 @@ import zipfile
 
 from forge_delivery import prepare, check_directory, full_commit, PACKAGE, DESCRIPTOR
 from forge_json import loads
+from forge_package_check import read_regular
 from forge_sources import committed_blob, resolve_commit
 
 ROOT = Path(__file__).resolve().parent
@@ -35,14 +36,7 @@ def encoded(obj):
 
 
 def bounded_read(path):
-    path = Path(path)
-    if not stat.S_ISREG(path.lstat().st_mode):
-        raise ValueError("nonregular delivery file")
-    with path.open("rb") as stream:
-        raw = stream.read(LIMIT + 1)
-    if len(raw) > LIMIT:
-        raise ValueError("delivery file too large")
-    return raw
+    return read_regular(path, LIMIT, label='delivery file')
 
 
 def runtime_archive(repo, commit):

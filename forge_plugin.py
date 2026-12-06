@@ -8,7 +8,7 @@ from pathlib import Path
 import argparse
 import sys
 
-from forge_package_check import verified_entries, MANIFEST
+from forge_package_check import verified_entries, MANIFEST, read_regular, MAX_TOTAL
 from forge_sources import PREFIX
 from forge_json import loads
 
@@ -65,7 +65,7 @@ def integrated(package_path, commit, package_hash, *, runtime=None, remote_url=N
         raise ValueError("select exactly one integration transport")
     p = Path(package_path)
     entries, _ = verified_entries(p, commit, package_hash)
-    raw = p.read_bytes()
+    raw = read_regular(p, MAX_TOTAL, label='package')
     if digest(raw) != package_hash:
         raise ValueError("package changed during read")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:

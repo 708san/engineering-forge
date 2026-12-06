@@ -9,7 +9,8 @@ import sys
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from forge_catalog import Catalog, PackageCatalog
 from forge_pack import build
-from forge_json import load, loads
+from forge_json import bounded_loads, loads, MAX_INPUT
+from forge_package_check import read_regular
 from forge_sources import resolve_commit
 
 ROOT = Path(__file__).resolve().parent
@@ -59,7 +60,7 @@ def check_directory(directory, expected_commit, expected_sha256):
     """Caller supplies trusted expectations independently of the candidate directory."""
     commit = full_commit(expected_commit)
     base = Path(directory)
-    meta = load(base / DESCRIPTOR)
+    meta = bounded_loads(read_regular(base / DESCRIPTOR, MAX_INPUT, label='delivery descriptor').decode('utf-8'))
     keys = {"format", "source_repository", "source_commit", "package", "package_sha256",
             "reference_count", "approval_verified", "published"}
     if (not isinstance(meta, dict) or set(meta) != keys or type(meta["format"]) is not int

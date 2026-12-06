@@ -36,6 +36,34 @@ class DeliveryUpdateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_directory(dest, commit, digest)
 
+    def test_descriptor_read_boundary(self):
+        import os
+        from forge_json import MAX_INPUT
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d) / "candidate"
+            meta = prepare(ROOT, "HEAD", dest)
+            args = (dest, meta["source_commit"], meta["package_sha256"])
+            descriptor = dest / DESCRIPTOR
+            raw = descriptor.read_bytes()
+            outside = Path(d) / "outside.json"
+            outside.write_bytes(raw)
+            descriptor.unlink()
+            descriptor.symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                check_directory(*args)
+            descriptor.unlink()
+            descriptor.write_bytes(b"x" * (MAX_INPUT + 1))
+            with self.assertRaisesRegex(ValueError, "size limit"):
+                check_directory(*args)
+            descriptor.unlink()
+            if hasattr(os, "mkfifo"):
+                os.mkfifo(descriptor)
+                with self.assertRaisesRegex(ValueError, "regular file"):
+                    check_directory(*args)
+                descriptor.unlink()
+            descriptor.write_bytes(raw)
+            self.assertEqual(check_directory(*args)["content_check"], "match")
+
     def test_version_comparison_keeps_existing_pin(self):
         a, b = "a"*40, "b"*40
         result = update_status(a, b, a)

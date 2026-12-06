@@ -29,3 +29,25 @@ class ReleaseCandidateTests(unittest.TestCase):
             (a / RUNTIME).write_bytes(b"tampered")
             with self.assertRaises(ValueError):
                 check_candidate(a, first["source_commit"], first["manifest_sha256"])
+
+    def test_candidate_asset_uses_same_read_boundary(self):
+        import os
+        from forge_release_candidate import bounded_read, LIMIT
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            regular = root / "data"
+            regular.write_bytes(b"data")
+            self.assertEqual(bounded_read(regular), b"data")
+            alias = root / "alias"
+            alias.symlink_to(regular)
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                bounded_read(alias)
+            with regular.open("wb") as f:
+                f.truncate(LIMIT + 1)
+            with self.assertRaisesRegex(ValueError, "size limit"):
+                bounded_read(regular)
+            if hasattr(os, "mkfifo"):
+                fifo = root / "fifo"
+                os.mkfifo(fifo)
+                with self.assertRaisesRegex(ValueError, "regular file"):
+                    bounded_read(fifo)
