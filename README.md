@@ -1,5 +1,9 @@
 # Engineering Forge
 
+**初めて使う方へ**　[利用中の評価版を開く](https://github.com/708san/engineering-forge/tree/current) ・ [開始手順](https://github.com/708san/engineering-forge/blob/current/START.md)
+
+このページは旧開発版の記録です。新しく導入するときは AI に上の評価版の URL と、作りたいものを伝えてください。最初に current の完全なコミット ID を取得し、その版の START.md と必要な資料を読みます。既存案件を続けるときは、保存済みの対象側手順と採用版を優先します。
+
 AIがプロダクト固有の開発体制を設計・生成・改善する開発基盤。従来の設計名は Development Harness。
 
 **状態: v0.7-dev（開発中、正式リリース・受入未完了）。**
