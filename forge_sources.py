@@ -1,10 +1,10 @@
 """Shared allowlisted committed source access; never read working-tree project data."""
 from pathlib import Path
 import re
-def git(repo, *args):
+def git(repo, *args, data=None):
     # Package-only serving must not import Git/project management helpers.
     from forge_integrate import git as run
-    return run(repo, *args)
+    return run(repo, *args, data=data)
 
 # Curated public foundation assets only; no project contents, history or local secrets.
 REFERENCES = (
@@ -36,6 +36,49 @@ def committed_blob(repo, commit, path):
     data = git(repo, 'cat-file', 'blob', oid)
     data.decode('utf-8')  # All selected inputs are text.
     return data
+
+
+def committed_sources(repo, commit):
+    """Read only SOURCE_FILES at one pinned revision, in two Git processes."""
+    raw = git(repo, 'ls-tree', '-l', '-z', commit, '--', *SOURCE_FILES)
+    entries = {}
+    total = 0
+    for record in raw.split(b'\0'):
+        if not record:
+            continue
+        meta, name = record.split(b'\t', 1)
+        path = name.decode('utf-8')
+        mode, kind, oid, length = meta.split()
+        if (path not in SOURCE_FILES or path in entries or mode != b'100644'
+                or kind != b'blob' or not length.isdigit()
+                or not re.fullmatch(b'[0-9a-f]{40}|[0-9a-f]{64}', oid)):
+            raise ValueError('invalid committed source: ' + path)
+        size = int(length)
+        total += size
+        if size > 1024 * 1024 or total > 16 * 1024 * 1024:
+            raise ValueError('source size limit')
+        entries[path] = (oid, size)
+    if entries.keys() != set(SOURCE_FILES):
+        raise ValueError('required source missing')
+    request = b''.join(oid + b'\n' for oid, _ in entries.values())
+    data = git(repo, 'cat-file', '--batch', data=request)
+    offset = 0
+    blobs = {}
+    for path, (oid, size) in entries.items():
+        header = oid + b' blob ' + str(size).encode('ascii') + b'\n'
+        if not data.startswith(header, offset):
+            raise ValueError('unexpected source header: ' + path)
+        offset += len(header)
+        end = offset + size
+        if data[end:end+1] != b'\n':
+            raise ValueError('invalid source length: ' + path)
+        payload = data[offset:end]
+        payload.decode('utf-8')
+        blobs[path] = payload
+        offset = end + 1
+    if offset != len(data):
+        raise ValueError('unexpected source data')
+    return blobs
 
 
 def resolve_commit(repo, ref):

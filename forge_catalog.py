@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 from types import MappingProxyType
-from forge_sources import REFERENCES, PREFIX, committed_blob, resolve_commit
+from forge_sources import REFERENCES, PREFIX, committed_sources, resolve_commit
 
 MAX_FILE = 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
@@ -16,17 +16,18 @@ class Catalog:
     """Resolve once; cache only explicitly approved foundation documents."""
     def __init__(self, repo, ref):
         self.commit = resolve_commit(Path(repo).resolve(), ref)
+        blobs = committed_sources(repo, self.commit)
         items = {}
         total = 0
         for path in REFERENCES:
-            data = committed_blob(repo, self.commit, path)
+            data = blobs[path]
             total += len(data)
             if len(data) > MAX_FILE or total > MAX_TOTAL:
                 raise ValueError("reference size limit")
             items[path] = data
         self._load_items(items, {
-            "plugin.json": committed_blob(repo, self.commit, "distribution/plugin.json"),
-            PREFIX + "SKILL.md": committed_blob(repo, self.commit, "distribution/SKILL.md"),
+            "plugin.json": blobs["distribution/plugin.json"],
+            PREFIX + "SKILL.md": blobs["distribution/SKILL.md"],
         })
 
     def _load_items(self, items, entrypoints):

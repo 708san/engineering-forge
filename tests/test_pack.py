@@ -122,3 +122,38 @@ class ReferenceTests(unittest.TestCase):
                 if dest not in REFERENCES:
                     missing.append((path, dest))
         self.assertEqual(missing, [])
+
+
+class BatchReadTests(unittest.TestCase):
+    def test_only_three_git_calls_for_catalog_or_zip(self):
+        from unittest.mock import patch
+        from forge_catalog import Catalog
+        from forge_sources import committed_blob
+        import subprocess
+        for action in (Catalog, build):
+            with self.subTest(action=action), patch('subprocess.run', wraps=subprocess.run) as calls:
+                result = action(ROOT, 'HEAD')
+                self.assertEqual([c.args[0][3] for c in calls.call_args_list],
+                                 ['rev-parse', 'ls-tree', 'cat-file'])
+        data, meta = result
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            self.assertEqual(z.read(PREFIX + 'references/START.md'),
+                             committed_blob(ROOT, meta['source_commit'], 'START.md'))
+
+    def test_batch_protocol_checks_before_use(self):
+        from unittest.mock import patch
+        from forge_sources import committed_sources
+        oid = b'a' * 40
+        tree = b'100644 blob ' + oid + b' 2\tfile\0'
+        body = oid + b' blob 2\nx\n\n'
+        with patch('forge_sources.SOURCE_FILES', ('file',)):
+            for broken in (body[:-1], body+b'!', body.replace(b'blob', b'tree'),
+                           body.replace(b'x', b'\xff'), body.replace(oid, b'b'*40)):
+                with patch('forge_sources.git', side_effect=[tree, broken]), self.assertRaises(ValueError):
+                    committed_sources(ROOT, 'HEAD')
+            with patch('forge_sources.git', return_value=tree.replace(b' 2', b' 1048577')) as read:
+                with self.assertRaises(ValueError):
+                    committed_sources(ROOT, 'HEAD')
+                self.assertEqual(read.call_count, 1)
+            with patch('forge_sources.git', side_effect=[tree, body]):
+                self.assertEqual(committed_sources(ROOT, 'HEAD'), {'file': b'x\n'})

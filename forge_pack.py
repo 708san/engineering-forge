@@ -8,14 +8,14 @@ import re
 import sys
 import zipfile
 
-from forge_sources import REFERENCES, SOURCE_FILES, PREFIX, committed_blob, resolve_commit
+from forge_sources import REFERENCES, SOURCE_FILES, PREFIX, committed_sources, resolve_commit
 
 ROOT = Path(__file__).resolve().parent
 
 def build(repo, ref='HEAD'):
     repo = Path(repo).resolve()
     commit = resolve_commit(repo, ref)
-    blobs = {p: committed_blob(repo, commit, p) for p in SOURCE_FILES}
+    blobs = committed_sources(repo, commit)
     manifest = json.loads(blobs['distribution/plugin.json'])
     if (manifest.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
             or manifest.get('name') != 'engineering-forge'
