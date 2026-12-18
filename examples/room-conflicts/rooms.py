@@ -1,4 +1,5 @@
 """Report every incompatible pair. No writes until all rows have been checked."""
+import argparse
 import csv
 from heapq import heappush, heappop
 from itertools import groupby
@@ -25,7 +26,9 @@ def parse(source):
         raise ValueError('malformed CSV') from err
 
 
-def conflicts(source):
+def conflicts(source, cleanup=0):
+    if type(cleanup) is not int or cleanup < 0:
+        raise ValueError('cleanup must be a nonnegative integer')
     pairs = []
     for _, bookings in groupby(sorted(parse(source)), key=lambda item: item[0]):
         active, expiry = set(), []
@@ -34,13 +37,16 @@ def conflicts(source):
                 active.remove(heappop(expiry)[1])
             pairs.extend(tuple(sorted((other, key))) for other in active)
             active.add(key)
-            heappush(expiry, (end, key))
+            heappush(expiry, (end + cleanup, key))
     return sorted(pairs)
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cleanup', type=int, default=0, help='minutes after each booking')
+    args = parser.parse_args()
     try:
-        output = conflicts(sys.stdin)
+        output = conflicts(sys.stdin, args.cleanup)
     except ValueError as exc:
-        sys.exit(2)
+        parser.error(str(exc))
     csv.writer(sys.stdout).writerows(output)

@@ -16,9 +16,9 @@ def data(rows):
     return f
 
 
-def reference(rows):
+def reference(rows, cleanup=0):
     return sorted(tuple(sorted([a[0], b[0]])) for a, b in combinations(rows, 2)
-                  if a[1] == b[1] and max(a[2], b[2]) < min(a[3], b[3]))
+                  if a[1] == b[1] and max(a[2], b[2]) < min(a[3], b[3]) + cleanup)
 
 
 class Contract(unittest.TestCase):
@@ -57,3 +57,23 @@ class Contract(unittest.TestCase):
             expected = reference(rows)
             rng.shuffle(rows)
             self.assertEqual(conflicts(data(rows)), expected)
+            for cleanup in (0, 1, 15, 120):
+                self.assertEqual(conflicts(data(rows), cleanup), reference(rows, cleanup))
+
+    def test_cleanup_boundary_and_room_isolation(self):
+        rows = [('a', 'x', 0, 60), ('b', 'x', 64, 65), ('c', 'x', 65, 66),
+                ('d', 'y', 63, 67)]
+        self.assertEqual(conflicts(data(rows), 5), [('a','b'), ('b','c')])
+        self.assertEqual(conflicts(data(rows), 0), conflicts(data(rows)))
+
+    def test_invalid_cleanup(self):
+        for value in (-1, True, 2.5):
+            with self.assertRaises(ValueError):
+                conflicts(data([]), value)
+
+    def test_cli_cleanup(self):
+        f = data([('a','1',1,4), ('b','1',4,5)])
+        result = subprocess.run([sys.executable, '-B', 'rooms.py', '--cleanup', '2'],
+                                input=f.read(), capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.strip(), 'a,b')
