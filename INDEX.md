@@ -145,6 +145,9 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `examples/portable-candidate/baseline.example.json`
 - `examples/portable-candidate/blueprint.json`
 - `examples/progress-ledger.json`
+- `examples/room-conflicts/DEVELOP.md`
+- `examples/room-conflicts/rooms.py`
+- `examples/room-conflicts/test_rooms.py`
 - `examples/uncertain-order/AGENTS.md`
 - `examples/uncertain-order/PURPOSE.md`
 - `examples/uncertain-order/handoff-manifest.json`
