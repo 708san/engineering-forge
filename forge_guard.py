@@ -30,7 +30,7 @@ def task_contract(record):
     if record is None or record['type'] != 'Task':
         return None
     fields = {k: record.get(k) for k in ('id', 'revision', 'title', 'body', 'body_ref',
-                                         'owner_role', 'relations', 'sensitivity')}
+                                         'owner_role', 'relations', 'sensitivity', 'authority', 'authority_ref')}
     fields['data'] = {k: v for k, v in record['data'].items()
                       if k not in {'state', 'blocked_reason'}}
     return fields

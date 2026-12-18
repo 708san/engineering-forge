@@ -386,3 +386,29 @@ class SessionTests(unittest.TestCase):
         m['project_id'] = 'PROJECT-NEW'
         self.m.write_text(json.dumps(m), encoding='utf-8')
         self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')
+
+    def test_prior_task_review_holds_only_changed_scope_and_dependents(self):
+        task = self.get('TASK-01')
+        task.update(authority='human_approved', authority_ref='review-1')
+        self.reported_pass()
+        self.add_task(dependency='TASK-01')
+        self.add_task(id='TASK-03')
+        self.save()
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp) / 'old'
+            shutil.copytree(self.p, old)
+            m = 'fixtures/project.json'
+            self.assertEqual(self.task(session(self.p,m,prior_tasks=(old,m)))['assessment'],
+                             'recorded_done')
+            task['data']['scope'] = 'unreviewed new scope'
+            self.save()
+            run = subprocess.run([sys.executable, '-B', str(ROOT/'forge.py'), 'session',
+                                  str(self.p), m, '--prior-tasks', str(old), m],
+                                 capture_output=True, text=True, timeout=20)
+            self.assertEqual(run.returncode, 2, run.stderr)
+            r = json.loads(run.stdout)
+            self.assertEqual(r['next_candidates'], ['TASK-03'])
+            self.assertIn('task_contract_changed', self.task(r)['holds'])
+            self.assertFalse(r['authority_verified'])
+            with self.assertRaises(ValueError):
+                session(self.p, m, prior_tasks=(self.p,m))

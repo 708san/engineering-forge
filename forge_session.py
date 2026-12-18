@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 
-from forge_guard import read_project, protected
+from forge_guard import changed_contracts, read_project, protected
 from forge_baseline import fingerprint
 from forge_integrate import clean_head
 from forge_preview import root
@@ -18,7 +18,7 @@ def pair(r):
     return (r['id'], r['revision'])
 
 
-def session(directory, manifest_path, *, observe_git=False, target=None):
+def session(directory, manifest_path, *, observe_git=False, target=None, prior_tasks=None):
     base = root(directory)
     if observe_git and target is not None:
         raise ValueError('select one Git observation target')
@@ -28,6 +28,18 @@ def session(directory, manifest_path, *, observe_git=False, target=None):
     active = {r['id']: r for r in records.values() if r['lifecycle'] == 'active'}
     baseline = records[pair(manifest['baseline_ref'])]
     tasks = {k: r for k,r in active.items() if r['type'] == 'Task'}
+    contract_changes = []
+    if prior_tasks is not None:
+        prior_dir, prior_manifest = prior_tasks
+        prior_base = root(prior_dir)
+        if prior_base == base or base in prior_base.parents or prior_base in base.parents:
+            raise ValueError('separate prior and current project directories required')
+        prior, history, _ = read_project(prior_base, prior_manifest)
+        if prior['project_id'] != manifest['project_id']:
+            raise ValueError('prior task project identity mismatch')
+        prior_active = {r['id']: r for r in history.values() if r['lifecycle'] == 'active'}
+        contract_changes = changed_contracts(prior_active, active)
+    changed_tasks = {item['id'] for item in contract_changes}
     baseline_issues = []
     if baseline['authority'] == 'rejected':
         baseline_issues.append('baseline_rejected')
@@ -101,6 +113,8 @@ def session(directory, manifest_path, *, observe_git=False, target=None):
         checks = [criterion_report(records[pair(c)]) for c in data['acceptance']]
         waits = [d for d in task_links[id] if results[d]['assessment'] != 'recorded_done']
         holds = list(baseline_issues)
+        if id in changed_tasks:
+            holds.append('task_contract_changed')
         if task['authority'] == 'rejected':
             holds.append('task_rejected')
         if role['authority'] == 'rejected':
@@ -186,6 +200,8 @@ def session(directory, manifest_path, *, observe_git=False, target=None):
     if git_target is not None and clean_head(git_target) != head:
         raise ValueError('target HEAD changed during inspection')
     return {'project_id': manifest['project_id'], 'baseline': ref(baseline),
+            'prior_tasks_compared': prior_tasks is not None,
+            'task_contract_review': contract_changes,
             'observed_head': head, 'baseline_issues': baseline_issues,
             'baseline_composition_matches': computed == baseline['data']['snapshot_sha256'],
             'source_revision_observed': head is not None,
@@ -204,19 +220,22 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('directory')
     p.add_argument('manifest')
+    p.add_argument('--prior-tasks', nargs=2, metavar=('OLD_ROOT','OLD_MANIFEST'),
+                   help='also hold changed prior task contracts. Does not replace full guard review.')
     group = p.add_mutually_exclusive_group()
     group.add_argument('--target', help='separate clean Git worktree containing the actual code under review')
     group.add_argument('--observe-git', action='store_true',
                    help='observe clean target HEAD, not proof of baseline authenticity')
     a = p.parse_args()
     try:
-        result = session(a.directory, a.manifest, observe_git=a.observe_git, target=a.target)
+        result = session(a.directory, a.manifest, observe_git=a.observe_git, target=a.target,
+                         prior_tasks=a.prior_tasks)
     except Exception as e:
         print(f'session inspection blocked: {type(e).__name__}: {e}', file=sys.stderr)
         return 1
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 2 if (result['review_required'] or result['baseline_issues']
-                 or result['unknown_extensions']) else 0
+                 or result['task_contract_review'] or result['unknown_extensions']) else 0
 
 
 if __name__ == '__main__':
