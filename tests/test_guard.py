@@ -179,3 +179,19 @@ class GuardTests(unittest.TestCase):
         task['id']='TASK-NEW'
         self.records.append(task)
         self.assertEqual(self.run_guard()['authority_label_review'],[])
+
+    def test_approval_cannot_follow_an_edited_task(self):
+        task = self.record('TASK-01')
+        task.update(authority='human_approved', authority_ref='review-1')
+        (self.old/'fixtures/records.json').write_text(json.dumps(self.records), encoding='utf-8')
+        saved = copy.deepcopy(task['data'])
+        for key, value in [('scope','other work'), ('acceptance', []), ('budget','unlimited')]:
+            with self.subTest(key=key):
+                task['data'] = dict(saved, **{key:value})
+                self.assertTrue(self.run_guard()['review_required'])
+        task['data'] = dict(saved, state='running')
+        self.assertFalse(self.run_guard()['review_required'])
+
+    def test_dropping_a_declared_obligation_requires_review(self):
+        self.record('TASK-01')['data']['acceptance'] = []
+        self.assertTrue(self.run_guard()['review_required'])

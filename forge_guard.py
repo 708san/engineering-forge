@@ -25,6 +25,40 @@ def protected(r):
     return kind == 'AcceptanceCriterion' and d.get('mandatory') is True
 
 
+def task_contract(record):
+    """State transitions do not change what the approver authorized."""
+    if record is None or record['type'] != 'Task':
+        return None
+    fields = {k: record.get(k) for k in ('id', 'revision', 'title', 'body', 'body_ref',
+                                         'owner_role', 'relations', 'sensitivity')}
+    fields['data'] = {k: v for k, v in record['data'].items()
+                      if k not in {'state', 'blocked_reason'}}
+    return fields
+
+
+def changed_contracts(old_tasks, new_tasks):
+    changes = []
+    for key, prior in sorted(old_tasks.items()):
+        if prior['type'] != 'Task':
+            continue
+        current = new_tasks.get(key)
+        if prior['authority'] in {'human_approved', 'delegated'}:
+            if task_contract(prior) != task_contract(current):
+                changes.append(dict(id=key, reason='authorized_task_changed'))
+        if not current or current['type'] != 'Task':
+            current = None
+        previous = {(c['id'], c['revision']) for c in prior['data']['acceptance']}
+        remaining = {(c['id'], c['revision']) for c in current['data']['acceptance']} if current else set()
+        for cid, rev in sorted(previous - remaining):
+            changes.append(dict(id=key, reason='task_acceptance_removed',
+                                criterion={'id':cid, 'revision':rev}))
+        if current and any(link not in current['relations'] for link in prior['relations']
+                           if link['kind'] in {'implements', 'satisfies', 'governed_by',
+                                               'derives_from', 'depends_on'}):
+            changes.append(dict(id=key, reason='task_obligation_link_removed'))
+    return changes
+
+
 def compare(before_dir, before_manifest, after_dir, after_manifest):
     old_dir, new_dir = root(before_dir), root(after_dir)
     if old_dir == new_dir or old_dir in new_dir.parents or new_dir in old_dir.parents:
@@ -35,6 +69,8 @@ def compare(before_dir, before_manifest, after_dir, after_manifest):
         raise ValueError('project identity mismatch')
     old_active = {r['id']: k for k,r in old.items() if r['lifecycle'] == 'active'}
     new_active = {r['id']: k for k,r in new.items() if r['lifecycle'] == 'active'}
+    contracts = changed_contracts({i: old[k] for i,k in old_active.items()},
+                                  {i: new[k] for i,k in new_active.items()})
     keys = {k for k in old_active.values() if protected(old[k])}
     # A mandatory/protected requirement's pinned criteria must not be silently altered,
     # even if the criterion itself has no mandatory flag.
@@ -122,12 +158,12 @@ def compare(before_dir, before_manifest, after_dir, after_manifest):
     unknown = {'baseline': old_report['extension_payloads_unverified'],
                'candidate': new_report['extension_payloads_unverified']}
     return {'project_id': old_m['project_id'], 'protected_records_compared': len(keys),
-            'protected_changes': changes, 'role_scope_review': scope_review,
+            'task_contract_review': contracts, 'protected_changes': changes, 'role_scope_review': scope_review,
             'manifest_review': manifest_review, 'extension_registry_review': extension_review,
             'pinned_record_review': pinned_review, 'history_review': history_review,
             'authority_label_review': authority_review,
             'unverified_extensions': unknown,
-            'review_required': bool(changes or scope_review or manifest_review or extension_review or pinned_review or history_review or authority_review or any(unknown.values())),
+            'review_required': bool(contracts or changes or scope_review or manifest_review or extension_review or pinned_review or history_review or authority_review or any(unknown.values())),
             'baseline_authenticity_verified': False, 'approval_verified': False,
             'authority_verified': False, 'semantic_review_required': True,
             'files_modified': False}

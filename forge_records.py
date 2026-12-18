@@ -7,6 +7,7 @@ import sys
 
 from jsonschema import Draft202012Validator
 from forge_preview import root, key
+from forge_baseline import fingerprint, tested_snapshot
 from forge_handoff import local_file
 from forge_validate import load
 from forge_json import loads
@@ -151,6 +152,10 @@ def inspect(directory, manifest, *, include_records=False):
     for field, expected in [('policies', 'Policy'), ('target_profiles', 'Environment')]:
         for ref in manifest[field]:
             resolve_ref(ref, expected)
+    current = records[baseline]
+    expected_snapshot = None
+    if fingerprint(records, current) == current['data']['snapshot_sha256']:
+        expected_snapshot = tested_snapshot(manifest['project_id'], current)
     graph = {rid: [] for rid in records}
     hierarchy = {rid: [] for rid in records}
     unknown, validated, evidence, practices = [], [], [], []
@@ -187,17 +192,20 @@ def inspect(directory, manifest, *, include_records=False):
         if kind == 'Evidence':
             observed_baseline = resolve_ref(d['baseline'], 'Baseline')
             test = records[resolve_ref(d['test'], 'Test')]
-            review = (observed_baseline != baseline or d['validity'] != 'current'
+            matches = (observed_baseline == baseline and expected_snapshot is not None
+                       and d.get('tested_snapshot_sha256') == expected_snapshot)
+            review = (not matches or d['validity'] != 'current'
                       or d['environment'] != test['data']['environment']
                       or d['result'] != 'pass' or d['artifact_sha256'] is None)
             evidence.append(dict(id=r['id'], revision=r['revision'],
                                  reported_result=d['result'], review_required=review,
+                                 snapshot_binding_matches=matches,
                                  authenticity_verified=False))
     # Separate parent/child hierarchy from hard execution dependencies.
     topological({k: sorted(set(v)) for k,v in graph.items()}, 'dependency')
     topological({k: sorted(set(v)) for k,v in hierarchy.items()}, 'hierarchy')
     report = dict(project_id=manifest['project_id'], record_count=len(records),
-                structure='pass', extension_payloads_validated=validated,
+                structure='pass', tested_snapshot_sha256=expected_snapshot, extension_payloads_validated=validated,
                 extension_payloads_unverified=unknown, evidence=evidence,
                 practice_definition_refs_unverified=practices,
                 body_anchors_verified=False, baseline_snapshot_verified=False,

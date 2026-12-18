@@ -139,8 +139,13 @@ def observe_local(plan, observation, expected, directory, quality_plan, binding,
     gaps.extend("local_gate:"+g for g in observed["gaps"])
     if observed["assessment"]!="checks_passed":
         gaps.append("local_gate_not_passed")
+    declared = {r["id"]: r for r in observation["responses"]}
     rows_out=[]
     for name,mapping in mappings.items():
+        claim = declared.get(name)
+        if (claim and claim["state"] in ("constructed", "used", "enforced")
+                and claim["asset"] not in mapping["assets"]):
+            gaps.append("asset_not_in_binding:"+name)
         results=[by_id[k] for k in mapping["checks"]]
         for check in results:
             if check["state"]!="pass" or check["revision"]!=observed["input_revision"]:

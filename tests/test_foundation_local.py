@@ -102,3 +102,9 @@ class FoundationLocalTests(unittest.TestCase):
         self.assertEqual(r["local_observation"]["assessment"],"checks_passed")
         self.assertIn("enforcement_not_observed_locally:N1",r["gaps"])
         self.assertEqual(r["assessment"],"review_required")
+
+    def test_unmapped_asset_claim_does_not_inherit_a_passing_check(self):
+        self.obs["responses"][0]["asset"] = "other-method.md"
+        r = self.check(execute=True)
+        self.assertIn("asset_not_in_binding:N1", r["gaps"])
+        self.assertEqual(r["assessment"], "review_required")

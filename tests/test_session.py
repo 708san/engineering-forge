@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from forge_session import session
-from forge_baseline import fingerprint
+from forge_baseline import fingerprint, tested_snapshot
 from forge_validate import load
 from forge_integrate import git
 
@@ -50,10 +50,16 @@ class SessionTests(unittest.TestCase):
     def task(self, report, id='TASK-01'):
         return next(t for t in report['tasks'] if t['task']['id'] == id)
 
+    def bind_evidence(self):
+        self.save()
+        self.get('EVID-01')['data']['tested_snapshot_sha256'] = tested_snapshot(
+            load(self.m)['project_id'], self.get('BASE-01'))
+
     def reported_pass(self):
         self.get('TASK-01')['data']['state'] = 'done'
         self.get('EVID-01')['data'].update(result='pass', validity='current',
                                           artifact_sha256='b' * 64)
+        self.bind_evidence()
 
     def add_task(self, id='TASK-02', dependency=None):
         t = copy.deepcopy(self.get('TASK-01'))
@@ -256,6 +262,7 @@ class SessionTests(unittest.TestCase):
         (self.p/'observed-test.log').write_bytes(log)
         self.get('EVID-01')['data'].update(result='pass',validity='current',
             artifact_sha256=hashlib.sha256(log).hexdigest(),executor='local integration test')
+        self.bind_evidence()
         self.get('TASK-01')['data']['state']='done'
         self.save(update_digest=False)
         r=session(self.p,'fixtures/project.json',target=code)
@@ -271,6 +278,13 @@ class SessionTests(unittest.TestCase):
         r=session(self.p,'fixtures/project.json',target=code)
         self.assertEqual(self.task(r)['assessment'],'review_required')
         self.assertEqual(r['next_candidates'],[])
+
+        self.get('BASE-01')['data']['source_commit'] = git(code,'rev-parse','HEAD').decode().strip()
+        self.save()
+        r = session(self.p, 'fixtures/project.json', target=code)
+        self.assertEqual(r['baseline_issues'], [])
+        self.assertEqual(self.task(r)['assessment'], 'review_required')
+        self.assertEqual(r['next_candidates'], [])
 
     def test_rejected_task_not_work_candidate(self):
         self.add_task()
@@ -308,3 +322,67 @@ class SessionTests(unittest.TestCase):
                 r['authority']='rejected'
                 self.assertEqual(self.task(self.run_session())['assessment'],'review_required')
                 r['authority']=original
+
+    def test_omitted_requirement_check_blocks_only_affected_chain(self):
+        self.reported_pass()
+        self.add_task(dependency='TASK-01')
+        self.add_task(id='TASK-03')
+        criterion = copy.deepcopy(self.get('AC-01'))
+        criterion.update(id='AC-02', title='Recovery')
+        self.r.append(criterion)
+        ref = {'id':'AC-02','revision':1}
+        self.get('BASE-01')['data']['composition'].append(ref)
+        self.get('REQ-01')['data']['acceptance'].append(ref)
+        self.bind_evidence()
+        r = self.run_session()
+        self.assertEqual(self.task(r)['assessment'], 'review_required')
+        self.assertEqual(r['next_candidates'], ['TASK-03'])
+        self.assertEqual(self.task(r)['missing_acceptance'], [ref])
+
+    def test_source_repoint_does_not_revive_old_evidence(self):
+        self.reported_pass()
+        self.add_task(dependency='TASK-01')
+        self.get('BASE-01')['data']['source_commit'] = 'c'*40
+        self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')
+
+    def test_historical_evidence_needs_revision_binding(self):
+        self.reported_pass()
+        self.get('EVID-01')['data'].pop('tested_snapshot_sha256', None)
+        self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')
+
+    def test_split_acceptance_requires_completed_explicit_dependency(self):
+        self.reported_pass()
+        task = self.get('TASK-01')
+        second = copy.deepcopy(self.get('AC-01'))
+        second['id'] = 'AC-02'
+        self.r.append(second)
+        ref = {'id':'AC-02', 'revision':1}
+        self.get('REQ-01')['data']['acceptance'].append(ref)
+        self.get('BASE-01')['data']['composition'].append(ref)
+        self.get('TEST-01')['data']['criteria'].append(ref)
+        dep = self.add_task()
+        dep['data'].update(state='done', acceptance=[ref])
+        self.bind_evidence()
+        self.assertEqual(self.task(self.run_session())['missing_acceptance'], [ref])
+        task['relations'].append({'kind':'depends_on','target_id':dep['id']})
+        self.assertEqual(self.task(self.run_session())['assessment'], 'recorded_done')
+        dep['data']['state'] = 'paused'
+        self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')
+
+    def test_changed_pinned_test_with_recomputed_baseline_needs_fresh_evidence(self):
+        self.reported_pass()
+        self.get('TEST-01')['data']['procedure'] = 'changed procedure'
+        self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')
+
+    def test_git_free_snapshot_and_project_binding(self):
+        base = self.get('BASE-01')['data']
+        base.update(source_commit=None, source_sha256='5'*64)
+        self.reported_pass()
+        self.assertEqual(self.task(self.run_session())['assessment'], 'recorded_done')
+        base['source_sha256'] = '6'*64
+        self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')
+        base['source_sha256'] = '5'*64
+        m = load(self.m)
+        m['project_id'] = 'PROJECT-NEW'
+        self.m.write_text(json.dumps(m), encoding='utf-8')
+        self.assertEqual(self.task(self.run_session())['assessment'], 'review_required')

@@ -86,7 +86,7 @@ class OperationalCycleTests(unittest.TestCase):
         retained = copy.deepcopy(x["start"])
         x["start"]["check_ids"] = []
         x["close"]["checks"] = []
-        self.assertEqual(inspect(x)["close_assessment"], "recorded_candidate")
+        self.assertEqual(inspect(x)["close_assessment"], "review_required")
         r = inspect(x, retained)
         self.assertTrue(r["retained_start_compared"])
         self.assertEqual(r["close_assessment"], "review_required")
@@ -151,3 +151,12 @@ class OperationalCycleTests(unittest.TestCase):
             self.assertTrue(json.loads(ok.stdout)["retained_start_digest_matched"])
             bad = subprocess.run([*cmd, "0"*64], capture_output=True, text=True, timeout=20)
             self.assertEqual(bad.returncode, 1)
+
+    def test_empty_checks_cannot_close_even_when_pinned(self):
+        x = observed()
+        x["start"]["check_ids"] = []
+        x["close"]["checks"] = []
+        retained = copy.deepcopy(x["start"])
+        r = inspect(x, retained, expected_start_digest=start_digest(retained))
+        self.assertEqual(r["close_assessment"], "review_required")
+        self.assertIn("check_ids", r["start_gaps"])

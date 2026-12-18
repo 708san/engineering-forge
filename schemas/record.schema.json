@@ -1658,6 +1658,11 @@
                   "inconclusive"
                 ]
               },
+              "tested_snapshot_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "maxLength": 64
+              },
               "artifact_sha256": {
                 "oneOf": [
                   {
@@ -1790,6 +1795,11 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "source_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "maxLength": 64
               },
               "source_commit": {
                 "type": [

@@ -2,7 +2,9 @@
 
 利用者の意向・開発スタイル・プロダクト・実能力から固有の開発体制を設計・構築し、実際のソフトウェア開発で利用・検証・改善する開発基盤。従来の設計名は Development Harness。
 
-**このソース: v0.18.0-preview.14（個人実運用評価用。公開状態はcurrentと固定リリースで確認。重点試用環境はChatGPT・Codex。安定版ではない）。**
+**開発候補です。公開中の評価版は [current](https://github.com/708san/engineering-forge/tree/current)（基準タグ v0.18.0-preview.14）です。** この候補を試す場合はブランチの完全なコミットIDで固定してください。公開版のZIPと混在させないでください。
+
+既存案件の移行時は [証跡の版と受入条件](bootstrap/session.md#監査後の移行手順) を確認してください。
 
 **[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
@@ -84,7 +86,7 @@ Python 3.11以上の環境で、仮想環境内に依存を導入する。
 
 [正式版への残作業・独立監査の入口](evaluation/release-readiness.md)。
 
-[複合案件の公開校正試作 CAL-02](examples/calibration-hearing/AGENTS.md) と [自己適用記録](evaluation/calibration-hearing-observation.md)。実認証・ネットワーク・個人情報処理を備えた製品ではない。
+[複合案件の公開校正試作 CAL-02](https://github.com/708san/engineering-forge/blob/524a15cd82c1ca1a876acbe4a4b4c32983cdd74c/examples/calibration-hearing/AGENTS.md) と [自己適用記録](https://github.com/708san/engineering-forge/blob/524a15cd82c1ca1a876acbe4a4b4c32983cdd74c/evaluation/calibration-hearing-observation.md)。実認証・ネットワーク・個人情報処理を備えた製品ではない。
 
 [開発方法を考案するための判断資料](knowledge/design-reasoning.md) と [公開設計校正例](evaluation/design-worked-example.md) を追加。8 Skillsを具体化した。方法・技術・役割の固定は行わない。AIの性能改善はまだ比較実験で実証していない。
 

@@ -104,3 +104,21 @@ class PackTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/mcp-tests.yml').read_text(encoding='utf-8')
         self.assertIn('tag=' + tag, workflow)
         self.assertIn('refs/heads/' + branch, workflow)
+
+class ReferenceTests(unittest.TestCase):
+    def test_relative_markdown_links_resolve_inside_reference_set(self):
+        import posixpath
+        import re
+        from forge_sources import REFERENCES
+        missing = []
+        for path in REFERENCES:
+            if not path.endswith('.md'):
+                continue
+            doc = (ROOT / path).read_text(encoding='utf-8')
+            for link in re.findall(r'\[[^\]]+\]\(([^)]+)\)', doc):
+                if '://' in link or link.startswith('#'):
+                    continue
+                dest = posixpath.normpath(posixpath.join(posixpath.dirname(path),link.split('#')[0]))
+                if dest not in REFERENCES:
+                    missing.append((path, dest))
+        self.assertEqual(missing, [])

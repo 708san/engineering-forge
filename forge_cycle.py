@@ -70,6 +70,9 @@ def inspect(doc, retained_start=None, *, expected_start_digest=None):
     object_fields(s, (*required, "check_ids", "impact_ids"), "start")
     start_gaps = [k for k in required if not string(s[k], k)]
     check_ids = ids(s["check_ids"], "check_ids")
+    if not check_ids:
+        # A manual review can be a check. An empty plan cannot attest one.
+        start_gaps.append("check_ids")
     impact_ids = ids(s["impact_ids"], "impact_ids")
     contract_gaps = []
     if retained_start is not None:

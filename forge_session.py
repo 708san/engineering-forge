@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 
-from forge_guard import read_project
+from forge_guard import read_project, protected
 from forge_baseline import fingerprint
 from forge_integrate import clean_head
 from forge_preview import root
@@ -67,6 +67,8 @@ def session(directory, manifest_path, *, observe_git=False, target=None):
                     and all(e['authority'] != 'rejected' for e in candidates)
                     and pair(t) in pinned and pair(environment) in pinned)
             outcomes.append({'test': ref(t), 'evidence': [ref(e) for e in candidates],
+                             'snapshot_binding_matches': bool(reports) and all(
+                                 e['snapshot_binding_matches'] for e in reports),
                              'test_and_environment_pinned': pair(t) in pinned and pair(environment) in pinned,
                              'assessment': 'reported_pass' if good else 'review_required'})
         ok = (criterion['lifecycle'] == 'active' and criterion['authority'] != 'rejected' and cid in pinned and bool(outcomes)
@@ -123,16 +125,30 @@ def session(directory, manifest_path, *, observe_git=False, target=None):
             holds.append('task_dependency_not_recorded_done')
         if data['blocked_reason']:
             holds.append('recorded_blocked_reason')
+        requirements = []
+        required = set()
+        covered = {pair(c) for c in data['acceptance']}
+        # Split work must be an explicit dependency, complete on the same baseline.
+        for dep in task_links[id]:
+            if results[dep]['assessment'] == 'recorded_done':
+                covered.update(pair(c) for c in tasks[dep]['data']['acceptance'])
         for link in task['relations']:
             if link['kind'] not in {'implements','satisfies','derives_from','governed_by'}:
                 continue
             target = (records[(link['target_id'], link['target_revision'])]
                       if 'target_revision' in link else active[link['target_id']])
-            if target['type'] in {'Intent','Goal','Principle','Requirement','Constraint','Policy'} and (
+            requirements.append({'kind': link['kind'], 'record': ref(target), 'title': target['title']})
+            if target['type'] in {'Requirement', 'Constraint', 'UseCase'}:
+                for check in target['data']['acceptance']:
+                    if protected(target) or protected(records[pair(check)]):
+                        required.add(pair(check))
+            if target['type'] in {'Intent','Goal','Principle','Requirement','Constraint','UseCase','Policy'} and (
                     pair(target) not in pinned or target['lifecycle'] != 'active'
                     or target['authority'] == 'rejected'):
                 holds.append('linked_normative_record_not_active_and_pinned')
-                break
+        missing = [dict(id=k, revision=v) for k,v in sorted(required - covered)]
+        if missing:
+            holds.append('linked_acceptance_missing')
         state = data['state']
         if state == 'done':
             assessment = ('recorded_done' if not holds and
@@ -146,15 +162,8 @@ def session(directory, manifest_path, *, observe_git=False, target=None):
             assessment = 'candidate_for_work'
         else:
             assessment = state
-        requirements = []
-        for link in task['relations']:
-            if link['kind'] in {'implements','satisfies','derives_from','governed_by'}:
-                target = (records[(link['target_id'], link['target_revision'])]
-                          if 'target_revision' in link else active[link['target_id']])
-                requirements.append({'kind': link['kind'], 'record': ref(target),
-                                     'title': target['title']})
         results[id] = {'task': ref(task), 'declared_state': state, 'assessment': assessment,
-                       'holds': holds, 'waiting_for': waits,
+                       'holds': holds, 'waiting_for': waits, 'missing_acceptance': missing,
                        'other_dependencies': other_deps[id],
                        'contract': {'purpose': task['title'], 'scope': data['scope'],
                                     'excluded': data['excluded'], 'baseline': data['baseline'],

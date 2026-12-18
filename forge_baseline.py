@@ -4,7 +4,6 @@ import hashlib
 import json
 import sys
 
-from forge_guard import read_project
 
 
 def fingerprint(records, baseline):
@@ -22,7 +21,21 @@ def fingerprint(records, baseline):
     return hashlib.sha256(data).hexdigest()
 
 
+def tested_snapshot(project_id, baseline):
+    """Separate test identity from the legacy record-only composition digest."""
+    d = baseline['data']
+    source = d['source_commit']
+    tree = d.get('source_sha256')
+    if (source is None) == (tree is None):
+        return None
+    payload = ['forge-test-snapshot-v1', project_id, baseline['id'], baseline['revision'],
+               d['snapshot_sha256'], source, tree]
+    raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(raw).hexdigest()
+
+
 def inspect_baseline(directory, manifest_path):
+    from forge_guard import read_project
     m, records, report = read_project(directory, manifest_path)
     b = records[(m['baseline_ref']['id'],m['baseline_ref']['revision'])]
     computed = fingerprint(records,b)
@@ -30,6 +43,7 @@ def inspect_baseline(directory, manifest_path):
             'declared_sha256':b['data']['snapshot_sha256'], 'computed_sha256':computed,
             'composition_matches':computed == b['data']['snapshot_sha256'],
             'record_count':len(b['data']['composition']),
+            'tested_snapshot_sha256':report['tested_snapshot_sha256'],
             'source_commit_declared':b['data']['source_commit'],
             'source_commit_verified':False, 'authority_verified':False,
             'snapshot_authenticity_verified':False, 'files_modified':False,

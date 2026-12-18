@@ -178,7 +178,7 @@ ChatGPT・Codexの説明は重点試用環境の例です。他のAIでも共通
 ### 導入済みのSkills・MCP（開発候補）
 利用者はForgeの利用を自然言語で依頼する。導入済みの資料やMCPの完全コミットを確認する。利用者に接続設定や外部アクセスを一律に求めない。対応ホストへの登録は [ローカルMCP](bootstrap/mcp-local.md)、配布の共通契約は [distribution-contract.md](bootstrap/distribution-contract.md)。実際のホスト導入は未検証。
 
-## 配布形態を選ぶ（preview.12試用候補）
+## 配布形態を選ぶ
 通常は共通URLを利用。URL取得ができない場合、既に導入済みのSkillsやMCP、組織が許可する同じ版の資料を選ぶ。すべて同じ運用契約（bootstrap/operational-cycle.md）で開始・終了・再開・体制改善を行う。利用者はコマンドを覚えなくてよい。
 - Git/URL: START.md と必要資料を実取得。通常ChatGPTの直接Web取得は環境依存で未解決。
 - Skills単独: 検証済みSkills ZIPを対応ホストへ登録可能な場合に利用。対象側に必要な開発資産を保存する。
