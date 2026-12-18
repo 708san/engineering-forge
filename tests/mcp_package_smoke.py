@@ -57,6 +57,17 @@ async def main():
                 assert activation["content"].encode("utf-8") == (ROOT / "bootstrap/activation.md").read_bytes()
                 assert any(r["path"] == "bootstrap/activation.md" and r["core"] and r["sha256"] == activation["sha256"] for r in catalog["references"])
                 print("Activation guidance verified through MCP protocol")
+                assert "bootstrap/design-assurance.md" in start["content"]
+                assurance = await call("read_resource", {"source_commit": pin, "path":"bootstrap/design-assurance.md"})
+                assert assurance["content"].encode("utf-8") == (ROOT / "bootstrap/design-assurance.md").read_bytes()
+                assert any(r["path"] == "bootstrap/design-assurance.md" and r["core"] and r["sha256"] == assurance["sha256"] for r in catalog["references"])
+                print("Design assurance guidance verified through MCP protocol")
+                for required in ("bootstrap/project-foundation.md", "knowledge/practical-engineering.md"):
+                    assert required in start["content"]
+                    guidance = await call("read_resource", {"source_commit": pin, "path":required})
+                    assert guidance["content"].encode("utf-8") == (ROOT / required).read_bytes()
+                    assert any(r["path"] == required and r["core"] and r["sha256"] == guidance["sha256"] for r in catalog["references"])
+                print("Project foundation and practical engineering guidance verified through MCP protocol")
                 wrong = await session.call_tool("get_start", {"source_commit": "0"*40})
                 assert wrong.isError
                 print("MCP package mode passed: immutable source, seven tools, no project access")
