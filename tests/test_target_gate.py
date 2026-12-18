@@ -107,3 +107,69 @@ class TargetGateTests(unittest.TestCase):
         r=inspect(self.target,self.plan,execute=True)
         self.assertEqual(r["checks"][0]["state"],"execution_error")
         self.assertEqual(r["assessment"],"review_required")
+
+    def strict_check(self):
+        check = self.plan["checks"][0]
+        check.update(argv=["python", "-m", "unittest", "discover"],
+                     required_unittest=["test_app.Contract.test_one", "test_app.Contract.test_two"])
+        return check
+
+    def test_required_unittest_observes_success_not_just_process_exit(self):
+        check = self.strict_check()
+        one = "    def test_one(self): pass\n"
+        two = "    def test_two(self): pass\n"
+        skip = '    @unittest.skip("disabled")\n'
+        fail = two.replace("pass", "self.fail()")
+        expected = "    @unittest.expectedFailure\n"
+        other = two.replace("two", "other")
+        for key, body in {
+            "clean": one+two, "extra": one+two+other, "failure": one+fail,
+            "error": one+two.replace("pass", "1/0"), "empty": "    pass\n",
+            "skipped": skip+one+skip+two, "partial": one+skip+two,
+            "reduced": one, "replaced": one+other, "wrong_pattern": one+two,
+            "unexpected_success": one+expected+two, "expected_failure": one+expected+fail,
+            "exit_zero": "    import os\n    os._exit(0)\n"
+        }.items():
+            with self.subTest(case=key):
+                check["argv"] = ["python", "-m", "unittest", "discover"]
+                if key == "wrong_pattern":
+                    check["argv"] += ["-p", "none*.py"]
+                (self.target/"test_app.py").write_text("import unittest\nclass Contract(unittest.TestCase):\n"+body)
+                result = inspect(self.target, self.plan, execute=True)
+                row = result["checks"][0]
+                self.assertEqual(result["assessment"] == "checks_passed", key in ("clean", "extra"), row)
+                if key in ("partial", "reduced", "replaced", "expected_failure"):
+                    self.assertEqual(row["required_not_passed"], ["test_app.Contract.test_two"])
+                if key == "exit_zero":
+                    self.assertEqual(row["unittest_report"], "unavailable")
+
+    def test_strict_check_rejects_ambiguous_plans(self):
+        check = self.strict_check()
+        for bad in ([], ["x", "x"], "x", [False]):
+            check["required_unittest"] = bad
+            with self.assertRaises(ValueError):
+                inspect(self.target, self.plan)
+        self.strict_check()
+        for bad in (["python", "test_app.py"], ["python", "-m", "unittest", "discover", "-s", "../x"],
+                    ["python", "-m", "unittest", "discover", "-p"]):
+            check["argv"] = bad
+            with self.assertRaises(ValueError):
+                inspect(self.target, self.plan)
+
+    def test_detached_unittest_and_dry_run(self):
+        check = self.strict_check()
+        check["argv"] += ["-s", ".", "-p", "test*.py"]
+        (self.target/"test_app.py").write_text(
+            "import unittest\nclass Contract(unittest.TestCase):\n"
+            "    def test_one(self): pass\n    def test_two(self): pass\n")
+        plan = self.base/"plan.json"
+        plan.write_text(json.dumps(self.plan))
+        dest = self.base/"kit"
+        meta = prepare(self.target, plan, dest)
+        args = [sys.executable, "-I", "-B", str(dest/"forge_target_gate.py"), str(self.target),
+                str(dest/"quality-plan.json"), "--plan-sha256", meta["files"]["quality-plan.json"]]
+        dry = subprocess.run(args, cwd=dest, capture_output=True, timeout=20)
+        self.assertEqual(json.loads(dry.stdout)["checks"][0]["state"], "not_run")
+        run = subprocess.run(args+["--execute"], cwd=dest, capture_output=True, timeout=20)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["checks"][0]["tests_passed"], 2)

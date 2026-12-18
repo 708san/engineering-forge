@@ -116,7 +116,10 @@ def validate(plan):
         raise ValueError("explicit nonempty check list required")
     ids=set()
     for c in checks:
-        exact(c,("id","argv","timeout_seconds"))
+        fields = ("id", "argv", "timeout_seconds")
+        if isinstance(c, dict) and "required_unittest" in c:
+            fields += ("required_unittest",)
+        exact(c, fields)
         if not nonempty(c["id"]) or c["id"] in ids:
             raise ValueError("duplicate or empty check id")
         ids.add(c["id"])
@@ -124,6 +127,20 @@ def validate(plan):
         if (not isinstance(a,list) or not 2<=len(a)<=64 or not all(nonempty(s) for s in a)
                 or (a[0]!="python" and not Path(a[0]).is_absolute())):
             raise ValueError("explicit Python or absolute executable and arguments required")
+        if "required_unittest" in c:
+            required = c["required_unittest"]
+            if (not isinstance(required, list) or not 1 <= len(required) <= 500
+                    or not all(nonempty(s) for s in required) or len(set(required)) != len(required)):
+                raise ValueError("provide unique required unittest IDs")
+            if a[:4] != ["python", "-m", "unittest", "discover"]:
+                raise ValueError("required_unittest needs Python unittest discovery")
+            if (len(a) - 4) % 2 or len(set(a[4::2])) != len(a[4::2]):
+                raise ValueError("invalid discovery options")
+            for flag, value in zip(a[4::2], a[5::2]):
+                if flag not in ("-s", "-p", "-t") or value.startswith("-"):
+                    raise ValueError("unsupported discovery option")
+                if flag != "-p" and value != ".":
+                    safe_name(value)
         if type(c["timeout_seconds"]) is not int or not 1<=c["timeout_seconds"]<=300:
             raise ValueError("timeout outside 1..300 seconds")
     return plan
@@ -158,6 +175,49 @@ def snapshot(directory,names):
     return values
 
 
+def observe_unittest(output, arguments):
+    """Child process only. Count actual successful outcomes, never parse console text."""
+    import unittest
+
+    class Results(unittest.TextTestResult):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.success_ids = []
+
+        def addSuccess(self, test):
+            super().addSuccess(test)
+            self.success_ids.append(test.id())
+
+    sys.path.insert(0, os.getcwd())
+    runner = unittest.TextTestRunner(resultclass=Results)
+    program = unittest.main(module=None, argv=["python -m unittest", *arguments],
+                            testRunner=runner, exit=False)
+    result = program.result
+    with open(output, "xb") as stream:
+        stream.write(canonical({"ran": result.testsRun, "success": result.success_ids}))
+    return 0 if result.wasSuccessful() else 1
+
+
+def record_unittest(row, report, required):
+    # An early successful exit (e.g. during module import) must not pass.
+    try:
+        data = parse(regular(report, MAX_INPUT))
+        exact(data, ("ran", "success"))
+        ids = data["success"]
+        if (type(data["ran"]) is not int or not isinstance(ids, list)
+                or not all(nonempty(s) for s in ids) or data["ran"] < len(ids)):
+            raise ValueError("invalid unittest observations")
+    except (OSError, ValueError, TypeError, RecursionError):
+        row.update(state="fail", unittest_report="unavailable")
+        return
+    passed = set(ids)
+    missing = sorted(set(required) - passed)
+    row.update(tests_run=data["ran"], tests_passed=len(ids), required_not_passed=missing)
+    if missing or len(ids) != len(passed):
+        row["state"] = "fail"
+        row["duplicate_success_ids"] = len(ids) != len(passed)
+
+
 def inspect(directory, plan, *, execute=False):
     validate(plan)
     base=Path(directory).resolve()
@@ -173,7 +233,14 @@ def inspect(directory, plan, *, execute=False):
                 command=[sys.executable,"-E","-s","-B",*command[1:]]
             try:
                 # Approved local commands can have side effects. No shell or sandbox.
-                with tempfile.TemporaryFile() as log:
+                with tempfile.TemporaryFile() as log, tempfile.TemporaryDirectory() as tmp:
+                    if "required_unittest" in check:
+                        report = Path(tmp).resolve() / "result.json"
+                        child = ("import runpy,sys; "
+                                 "observe=runpy.run_path(sys.argv[1])['observe_unittest']; "
+                                 "sys.exit(observe(sys.argv[2], sys.argv[3:]))")
+                        command = [sys.executable, "-I", "-B", "-c", child,
+                                   str(Path(__file__).resolve()), str(report), *check["argv"][3:]]
                     proc=subprocess.run(command,cwd=base,stdin=subprocess.DEVNULL,stdout=log,
                         stderr=subprocess.STDOUT,timeout=check["timeout_seconds"],check=False)
                     size=log.tell()
@@ -181,6 +248,8 @@ def inspect(directory, plan, *, execute=False):
                     row.update(state="pass" if proc.returncode==0 else "fail",
                         returncode=proc.returncode,output_bytes=size,
                         output_sha256=hashlib.file_digest(log,"sha256").hexdigest())
+                    if "required_unittest" in check:
+                        record_unittest(row, report, check["required_unittest"])
             except subprocess.TimeoutExpired:
                 row["state"]="timeout"
             except OSError:
