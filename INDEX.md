@@ -190,6 +190,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `schemas/example-response-map.schema.json`
 - `schemas/project.schema.json`
 - `schemas/record.schema.json`
+- `self/audit-plan.md`
 - `self/completion-plan.md`
 - `self/completion-spec.md`
 - `self/distribution-plan.md`
