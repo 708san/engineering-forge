@@ -2,19 +2,19 @@
 
 利用者の意向・開発スタイル・プロダクト・実能力から固有の開発体制を設計・構築し、実際のソフトウェア開発で利用・検証・改善する開発基盤。従来の設計名は Development Harness。
 
-**開発候補です。公開中の評価版は [current](https://github.com/708san/engineering-forge/tree/current)（基準タグ v0.18.0-preview.14）です。** この候補を試す場合はブランチの完全なコミットIDで固定してください。公開版のZIPと混在させないでください。
+**[新しい案件を始める](https://github.com/708san/engineering-forge/tree/current) ｜ [v0.18.0-preview.15 の配布物](https://github.com/708san/engineering-forge/releases/tag/v0.18.0-preview.15)**　個人実運用評価版。すでに導入済みの案件は、その案件に記録した版で再開できます。
 
 既存案件の移行時は [証跡の版と受入条件](bootstrap/session.md#監査後の移行手順) を確認してください。
 
 **[利用マニュアル（まずはこちら）](USAGE.md)** ｜ [実運用ガイド](OPERATE.md) ｜ [リリース説明](RELEASE.md) ｜ [利用開始](START.md)
 
-## 開発候補の確認
-このブランチを評価する場合は、取得したコミットの [START.md](START.md) と ソース内の `self/audit-plan.md`（監査後の計画・検証記録） を参照してください。下の共通URLは公開版に進みます。
+## 初めて使う方へ
+開発したい案件のチャットで、次の依頼の末尾にやりたいことを一つ書いて送ります。まずは追加インストールなしで始められるか、AIに確認してもらいます。
 
 ## 利用開始
 
 ```text
-以下の開発基盤を利用して、開発を進めてください。
+今の環境で利用できる方法を確認し、START.md と必要な資料を読めたか教えてください。
 https://github.com/708san/engineering-forge/tree/current
 開発したい内容：
 ```
@@ -110,5 +110,5 @@ https://github.com/708san/engineering-forge/tree/current
 ## 環境適応・実利用の強化（preview.13）
 [環境適応](bootstrap/adaptive-operations.md)・[初回導入と実利用](bootstrap/activation.md)・[対象側の品質統制](bootstrap/target-quality.md) を共通化。任意の非Git保存・照合・復元、環境調査、対象側検査、比較記録の集計を追加。通常利用は共通URLと自然言語で開始し、既存案件は無断更新しない。[同一会話の実作業自己試行](evaluation/activation-sales-observation.md) は独立比較や別会話再開の実証ではない。
 
-## 要求起点の工学・実効性強化（preview.14候補）
+## 要求起点の工学・実効性強化（preview.14）
 工学知識から対象固有の方法・責任・実際の検査を導き、要求の変更時には開発体制も再評価する。安全な配布ファイル読込、HTTP受信制限、既知脆弱性検査、開始契約の独立指紋照合、評価根拠の保持、設計候補の任意関係抽出を強化。個人実運用評価版の公開条件は [評価記録](evaluation/operational-readiness.md) と [更新方針](bootstrap/current.md) を参照。正式受入・独立AI比較・ネイティブ実機の未達は維持する。
