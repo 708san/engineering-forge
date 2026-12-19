@@ -137,6 +137,49 @@ class PinTests(unittest.TestCase):
         self.assertFalse(result['activated'])
 
 
+    def test_checkpoint_rejects_a_lost_tail_before_config(self):
+        import subprocess
+        self.apply('init', self.a)
+        self.apply('update', self.b)
+        saved = self.store / 'separate.json'
+        saved.write_text(json.dumps(pin.show(self.store, 'demo')))
+        cmd = [sys.executable, '-B', str(Path(pin.__file__).with_name('forge.py')),
+               'pin', 'config', '--project', 'demo', '--store', str(self.store),
+               '--python', sys.executable, '--checkpoint', str(saved)]
+        self.assertIn(self.b[0], subprocess.check_output(cmd, text=True))
+        (self.store / 'pin-demo' / '00000002.json').unlink()
+        # Assets and history still form a valid earlier state.
+        self.assertEqual(pin.show(self.store, 'demo')['current']['commit'], self.a[0])
+        for fmt in ('codex', 'json'):
+            r = subprocess.run(cmd + ['--format', fmt], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertEqual(r.stdout, '')
+            self.assertIn('checkpoint mismatch', r.stderr)
+        self.assertEqual(json.loads(saved.read_text())['generation'], 2)
+
+    def test_checkpoint_is_bound_to_project_generation_and_assets(self):
+        self.apply('init', self.a)
+        snapshot = pin.show(self.store, 'demo')
+        path = self.store / 'checkpoint.json'
+        path.write_text(json.dumps(snapshot))
+        self.assertEqual(pin.show(self.store, 'demo', checkpoint=path), snapshot)
+        for patch_data in [dict(project='other'), dict(generation=True),
+                           dict(generation=1.0), dict(current=dict(snapshot['current'], manifest_sha256='0'*64)),
+                           dict(current=dict(snapshot['current'], commit='a'*40))]:
+            path.write_text(json.dumps(dict(snapshot, **patch_data)))
+            with self.assertRaisesRegex(ValueError, 'checkpoint mismatch'):
+                pin.show(self.store, 'demo', checkpoint=path)
+        for invalid in ['null', '{}', '[]', '{"project":"one","project":"two"}']:
+            path.write_text(invalid)
+            with self.assertRaises(ValueError):
+                pin.show(self.store, 'demo', checkpoint=path)
+        path.write_text(json.dumps(snapshot))
+        self.apply('update', self.b)
+        self.apply('rollback')
+        with self.assertRaisesRegex(ValueError, 'checkpoint mismatch'):
+            pin.show(self.store, 'demo', checkpoint=path)
+
+
 class HistoricalLayoutTests(unittest.TestCase):
     def test_historical_commit_selects_exact_layout(self):
         import tempfile

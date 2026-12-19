@@ -216,6 +216,7 @@ examples/ は校正例、audit/・self/ は基盤自身の開発記録（他案�
 - `self/completion-plan.md`
 - `self/completion-spec.md`
 - `self/distribution-plan.md`
+- `self/forge-pin.json`
 - `self/plan.md`
 - `self/pre-operation-plan.md`
 - `tests/mcp_http_smoke.py`

@@ -68,13 +68,24 @@ def inspect(store, selected):
     return {r['path']:r['sha256'] for r in catalog.list(commit)['references']}
 
 
-def show(store, project):
+def show(store, project, *, checkpoint=None):
     _, rows, _ = history(store, project)
     if not rows:
         raise ValueError('no pin; explicit init required')
+    previous = rows[-2] if len(rows) > 1 else None
+    if checkpoint is not None:
+        # An independently retained snapshot detects a valid but older store.
+        # Never take a launch path, authorization or activation state from it.
+        raw = read_regular(Path(checkpoint), MAX_INPUT, label='pin checkpoint')
+        saved = bounded_loads(raw.decode('utf-8'))
+        if (not isinstance(saved, dict) or saved.get('project') != project
+                or type(saved.get('generation')) is not int or saved['generation'] != len(rows)
+                or saved.get('current') != rows[-1] or 'previous' not in saved
+                or saved['previous'] != previous):
+            raise ValueError('checkpoint mismatch; check the project and store before continuing')
     inspect(store, rows[-1])
     return dict(project=project, generation=len(rows), current=rows[-1],
-                previous=rows[-2] if len(rows)>1 else None, content_check='match',
+                previous=previous, content_check='match',
                 pin_changed=False, activated=False, approval_verified=False)
 
 
@@ -154,13 +165,15 @@ def main():
         if action in ('init','update','rollback'):
             a.add_argument('--expect')
             a.add_argument('--confirm',action='store_true')
+        if action in ('show', 'config'):
+            a.add_argument('--checkpoint', help='compare against a separately saved pin show JSON')
         if action == 'config':
             a.add_argument('--python',required=True)
             a.add_argument('--format',choices=('codex','json'),default='codex')
     args = p.parse_args()
     try:
         if args.action in ('show','config'):
-            result = show(args.store,args.project)
+            result = show(args.store, args.project, checkpoint=args.checkpoint)
             if args.action == 'config':
                 current = result['current']
                 commit = current['commit']

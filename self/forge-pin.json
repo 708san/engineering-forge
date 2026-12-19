@@ -1,0 +1,13 @@
+{
+  "project": "engineering-forge",
+  "generation": 1,
+  "current": {
+    "commit": "72784cce477cb3f6afac720456efc12740b4f604",
+    "manifest_sha256": "042b79c6ccbeeef1672b392a4da06cba489a3ad1e92df0564688e9963caf68b3"
+  },
+  "previous": null,
+  "content_check": "match",
+  "pin_changed": false,
+  "activated": false,
+  "approval_verified": false
+}
