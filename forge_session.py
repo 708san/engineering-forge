@@ -18,6 +18,100 @@ def pair(r):
     return (r['id'], r['revision'])
 
 
+def coordination(tasks, records, active, pinned):
+    """Compare declared assignments and direct conflicts. Never attest to isolation."""
+    def target(link):
+        return (records[link['target_id'], link['target_revision']]
+                if 'target_revision' in link else active[link['target_id']])
+
+    def usable(record):
+        return (record['lifecycle'] == 'active' and record['authority'] != 'rejected'
+                and pair(record) in pinned)
+
+    conflicts = {}
+    for record in active.values():
+        for link in record['relations']:
+            if link['kind'] == 'conflicts_with':
+                other = target(link)
+                if other['lifecycle'] == 'active':
+                    conflicts.setdefault(pair(record), set()).add(pair(other))
+                    conflicts.setdefault(pair(other), set()).add(pair(record))
+
+    def assignment(task):
+        role = active[task['owner_role']]
+        holds, agents = set(), []
+        actors = (target(link) for link in task['relations'] if link['kind'] == 'assigned_to')
+        for actor in {pair(r):r for r in actors}.values():
+            if actor['type'] == 'Role' and pair(actor) == pair(role):
+                continue
+            if actor['type'] != 'Agent':
+                holds.add('assignment_target_mismatch')
+                continue
+            data = actor['data']
+            env = records[pair(data['environment'])]
+            if pair(role) not in {pair(r) for r in data['roles']}:
+                holds.add('assigned_role_mismatch')
+            if not all(usable(r) for r in (actor, role, env)):
+                holds.add('assignment_not_current_and_pinned')
+            agents.append(dict(agent=ref(actor), environment=ref(env),
+                               budget=data['budget'], stop_conditions=data['stop_conditions'],
+                               independence_declared=data['independence'],
+                               independence_verified=False, capabilities_verified=False))
+        return holds, agents
+
+    assigned = {k:assignment(t) for k,t in tasks.items()}
+
+    def inspect_task(task, checks):
+        issues, agents = assigned[task['id']]
+        holds, reviews = set(issues), []
+        ids = {a['agent']['id'] for a in agents}
+        levels = {a['independence_declared'] for a in agents}
+        relevant = {pair(task), pair(active[task['owner_role']])}
+        clashes = set(conflicts.get(pair(task), ()))
+        for agent in agents:
+            relevant.update((pair(agent['agent']), pair(agent['environment'])))
+        for check in checks:
+            relevant.add(pair(check['criterion']))
+            for test in check['tests']:
+                relevant.add(pair(test['test']))
+                relevant.add(pair(records[pair(test['test'])]['data']['environment']))
+                relevant.update(map(pair, test['evidence']))
+        for link in task['relations']:
+            other = target(link)
+            if link['kind'] in {'implements','satisfies','derives_from','governed_by'}:
+                relevant.add(pair(other))
+                clashes.update(conflicts.get(pair(other), ()))
+            if link['kind'] not in {'verifies','validates'} or other['type'] != 'Task':
+                continue
+            if other['lifecycle'] != 'active':
+                holds.add('review_target_not_current')
+                authors, invalid = set(), True
+            else:
+                problems, workers = assigned[other['id']]
+                authors = {a['agent']['id'] for a in workers}
+                relevant.update((pair(other), pair(active[other['owner_role']])))
+                for worker in workers:
+                    relevant.update((pair(worker['agent']), pair(worker['environment'])))
+                invalid = bool(problems or issues)
+            comparison = ('overlap' if ids & authors else
+                          'different_ids' if ids and authors and not invalid else 'unknown')
+            if levels & {'context','execution_boundary'} and comparison != 'different_ids':
+                holds.add('review_actor_' + comparison)
+            if 'role' in levels and task['owner_role'] == other['owner_role']:
+                holds.add('review_role_overlap')
+            reviews.append(dict(target=ref(other), comparison=comparison,
+                                independence_verified=False))
+        # Shared evidence or actors should only block work that uses both sides.
+        for item in relevant:
+            clashes.update(relevant.intersection(conflicts.get(item, ())))
+        if clashes:
+            holds.add('unresolved_conflict')
+        stop = [s for agent in agents for s in agent['stop_conditions']]
+        return sorted(holds), stop, dict(assignments=agents, reviews=reviews,
+                                         conflicts=[ref(records[k]) for k in sorted(clashes)])
+    return inspect_task
+
+
 def session(directory, manifest_path, *, observe_git=False, target=None, prior_tasks=None):
     base = root(directory)
     if observe_git and target is not None:
@@ -103,6 +197,7 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
                 other_deps[id].append(ref(target))
         task_links[id] = sorted(set(task_links[id]))
     order = topological(task_links, 'active task dependency')
+    staffing = coordination(tasks, records, active, pinned)
     results = {}
     for id in order:
         task = tasks[id]
@@ -112,7 +207,8 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
         outside = sorted(set(data['allowed_operations']) - set(permitted))
         checks = [criterion_report(records[pair(c)]) for c in data['acceptance']]
         waits = [d for d in task_links[id] if results[d]['assessment'] != 'recorded_done']
-        holds = list(baseline_issues)
+        concerns, stops, links = staffing(task, checks)
+        holds = list(baseline_issues) + concerns
         if id in changed_tasks:
             holds.append('task_contract_changed')
         if task['authority'] == 'rejected':
@@ -192,7 +288,7 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
         results[id] = {'task': ref(task), 'declared_state': state, 'assessment': assessment,
                        'holds': holds, 'waiting_for': waits, 'missing_acceptance': missing,
                        'other_dependencies': other_deps[id],
-                       'contract': {'purpose': task['title'], 'scope': data['scope'],
+                       'contract': {**links, 'purpose': task['title'], 'scope': data['scope'],
                                     'excluded': data['excluded'], 'baseline': data['baseline'],
                                     'owner_role': ref(role), 'role_mission': role['data']['mission'],
                                     'role_responsibilities': role['data']['responsibilities'],
@@ -205,7 +301,7 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
                                     'escalation': role['data']['escalation'],
                                     'budget': data['budget'],
                                     'stop_conditions': list(dict.fromkeys(
-                                        data['stop_conditions'] + role['data']['stop_conditions'])),
+                                        data['stop_conditions'] + role['data']['stop_conditions'] + stops)),
                                     'task_authority_label': task['authority'],
                                     'role_authority_label': role['authority'],
                                     'linked_records': requirements, 'completion_checks': checks,

@@ -21,8 +21,10 @@ class AgentTests(unittest.TestCase):
         result = render(self.b, self.s)
         data = tomllib.loads(result['codex_files']['.codex/agents/forge-material-trace.toml'])
         self.assertEqual(data['description'], self.s['agents'][0]['description'])
-        self.assertEqual(data['developer_instructions'],
-                         self.s['agents'][0]['instructions'] + '\n\n' + BOUNDARY)
+        prefix, context, boundary = data['developer_instructions'].split('\n\n')
+        self.assertEqual(prefix, self.s['agents'][0]['instructions'])
+        self.assertEqual(boundary, BOUNDARY)
+        self.assertIn(self.b['project_id'], context)
         self.assertEqual(result['portable_roles'][0]['role_id'], self.b['roles'][0]['id'])
         self.assertFalse(result['native_loaded'])
         self.assertFalse(result['authority_verified'])
@@ -62,3 +64,16 @@ class AgentTests(unittest.TestCase):
         self.s['agents'][0]['sandbox_mode'] = 'danger-full-access'
         with self.assertRaises(ValueError):
             render(self.b, self.s)
+
+    def test_role_context_reaches_native_and_portable_instructions(self):
+        role=self.b['roles'][0]
+        self.b['collaborations']=[{'from_role':role['id'],'to_role':role['id'],
+                                   'contract':'keep input revisions'}]
+        result=render(self.b,self.s)
+        packet=result['portable_roles'][0]
+        native=tomllib.loads(next(iter(result['codex_files'].values())))['developer_instructions']
+        self.assertEqual(native,packet['instructions'])
+        for s in [role['mission'],role['responsibilities'][0],role['knowledge'][0],
+                  self.b['governance']['authority_boundary'],'keep input revisions',
+                  self.b['artifacts'][0]['id']]:
+            self.assertIn(s,native)

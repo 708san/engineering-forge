@@ -36,6 +36,30 @@ def task_contract(record):
     return fields
 
 
+def assigned_context(task, active):
+    """Include the effective role, direct actors and their environments in a prior comparison."""
+    ids = {task['owner_role']}
+    for link in task['relations']:
+        if link['kind'] == 'assigned_to':
+            ids.add(link['target_id'])
+            actor = active.get(link['target_id'])
+            if actor and actor['type'] == 'Agent':
+                ids.add(actor['data']['environment']['id'])
+    return {k:active.get(k) for k in ids}
+
+
+def review_context(task, active):
+    # Only one hop: a review observes its subject's work and staffing, not the
+    # mutable state of every upstream task. Cross-review cycles cannot recurse.
+    result = {}
+    for link in task['relations']:
+        if link['kind'] in {'verifies', 'validates'}:
+            subject = active.get(link['target_id'])
+            if subject and subject['type'] == 'Task':
+                result[subject['id']] = (task_contract(subject), assigned_context(subject, active))
+    return result
+
+
 def changed_contracts(old_tasks, new_tasks):
     changes = []
     for key, prior in sorted(old_tasks.items()):
@@ -45,8 +69,12 @@ def changed_contracts(old_tasks, new_tasks):
         if prior['authority'] in {'human_approved', 'delegated'}:
             if task_contract(prior) != task_contract(current):
                 changes.append(dict(id=key, reason='authorized_task_changed'))
+            elif assigned_context(prior, old_tasks) != assigned_context(current, new_tasks):
+                changes.append(dict(id=key, reason='authorized_assignment_changed'))
         if not current or current['type'] != 'Task':
             current = None
+        if current and review_context(prior, old_tasks) != review_context(current, new_tasks):
+            changes.append(dict(id=key, reason='review_subject_changed'))
         previous = {(c['id'], c['revision']) for c in prior['data']['acceptance']}
         remaining = {(c['id'], c['revision']) for c in current['data']['acceptance']} if current else set()
         for cid, rev in sorted(previous - remaining):
@@ -54,7 +82,8 @@ def changed_contracts(old_tasks, new_tasks):
                                 criterion={'id':cid, 'revision':rev}))
         if current and any(link not in current['relations'] for link in prior['relations']
                            if link['kind'] in {'implements', 'satisfies', 'governed_by',
-                                               'derives_from', 'depends_on'}):
+                                               'derives_from', 'depends_on', 'assigned_to', 'conflicts_with',
+                                               'verifies', 'validates'}):
             changes.append(dict(id=key, reason='task_obligation_link_removed'))
     return changes
 

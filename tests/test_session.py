@@ -465,3 +465,225 @@ class SessionTests(unittest.TestCase):
         task = self.task(self.run_session())
         self.assertEqual(task['assessment'], 'review_required')
         self.assertIn('linked_acceptance_undefined', task['holds'])
+
+    def assign(self, tid='TASK-01', aid='AGENT-01', *, level='context'):
+        agent = copy.deepcopy(self.get('ROLE-OWNER'))
+        agent.update(id=aid, type='Agent', data={
+            'roles': [{'id':'ROLE-OWNER', 'revision':1}],
+            'environment': {'id':'ENV-01', 'revision':1},
+            'budget':'two runs', 'independence':level, 'stop_conditions':['input changed']})
+        self.r.append(agent)
+        self.get(tid)['relations'].append({'kind':'assigned_to','target_id':aid})
+        pinned = self.get('BASE-01')['data']['composition']
+        for k in ('ROLE-OWNER', aid):
+            if not any(x['id']==k for x in pinned):
+                pinned.append({'id':k,'revision':1})
+        return agent
+
+    def test_assignment_contract_is_not_authority(self):
+        self.assign()
+        r=self.run_session()
+        self.assertEqual(r['next_candidates'],['TASK-01'])
+        contract=self.task(r)['contract']
+        self.assertIn('input changed',contract['stop_conditions'])
+        packet=contract['assignments'][0]
+        self.assertEqual(packet['agent']['id'],'AGENT-01')
+        self.assertEqual(packet['budget'],'two runs')
+        self.assertEqual(packet['environment']['id'],'ENV-01')
+        self.assertFalse(packet['independence_verified'])
+        self.assertFalse(packet['capabilities_verified'])
+
+    def test_assignment_mismatch_cannot_count_as_done(self):
+        a=self.assign()
+        a['data']['roles']=[]
+        self.add_task(dependency='TASK-01')
+        self.add_task('TASK-03')
+        self.reported_pass()
+        r=self.run_session()
+        self.assertIn('assigned_role_mismatch',self.task(r)['holds'])
+        self.assertEqual(self.task(r)['assessment'],'review_required')
+        self.assertEqual(r['next_candidates'],['TASK-03'])
+
+    def test_assigned_actor_and_environment_must_be_current(self):
+        self.assign()
+        for k in ('AGENT-01','ENV-01','ROLE-OWNER'):
+            with self.subTest(id=k):
+                self.get(k)['authority']='rejected'
+                self.assertFalse(self.run_session()['next_candidates'])
+                self.get(k)['authority']='proposed'
+                pins=self.get('BASE-01')['data']['composition']
+                row=next(x for x in pins if x['id']==k)
+                pins.remove(row)
+                self.assertFalse(self.run_session()['next_candidates'])
+                pins.append(row)
+
+    def test_conflict_is_two_way_but_does_not_stop_unrelated_work(self):
+        second=self.add_task()
+        second['relations'].append({'kind':'conflicts_with','target_id':'TASK-01'})
+        self.add_task('TASK-03')
+        r=self.run_session()
+        self.assertEqual(r['next_candidates'],['TASK-03'])
+        self.assertEqual(self.task(r)['contract']['conflicts'][0]['id'],'TASK-02')
+        self.assertIn('unresolved_conflict',self.task(r,'TASK-02')['holds'])
+
+    def test_requirement_conflict_blocks_its_consumer_only(self):
+        self.get('REQ-01')['relations'].append({'kind':'conflicts_with','target_id':'AC-01'})
+        self.add_task()
+        r=self.run_session()
+        self.assertEqual(r['next_candidates'],['TASK-02'])
+        self.assertIn('unresolved_conflict',self.task(r)['holds'])
+
+    def test_distinct_context_claim_with_same_agent(self):
+        self.assign()
+        t=self.add_task()
+        t['relations']=[{'kind':'assigned_to','target_id':'AGENT-01'},
+                        {'kind':'verifies','target_id':'TASK-01'}]
+        r=self.run_session()
+        self.assertIn('review_actor_overlap',self.task(r,'TASK-02')['holds'])
+        self.assertEqual(r['next_candidates'],['TASK-01'])
+        self.get('AGENT-01')['data']['independence']='none'
+        r=self.run_session()
+        self.assertIn('TASK-02',r['next_candidates'])
+        self.assertEqual(self.task(r,'TASK-02')['contract']['reviews'][0]['comparison'],'overlap')
+
+    def test_review_distinct_declarations_do_not_prove_independence(self):
+        self.assign()
+        t=self.add_task()
+        t['relations']=[{'kind':'validates','target_id':'TASK-01'}]
+        self.assign('TASK-02','AGENT-02')
+        report=self.task(self.run_session(),'TASK-02')['contract']['reviews'][0]
+        self.assertEqual(report['comparison'],'different_ids')
+        self.assertFalse(report['independence_verified'])
+        self.get('TASK-01')['relations']=[]
+        self.assertIn('review_actor_unknown',self.task(self.run_session(),'TASK-02')['holds'])
+
+    def test_prior_approved_task_detects_unmodified_id_changed_actor_scope(self):
+        self.get('TASK-01').update(authority='human_approved',authority_ref='approval')
+        self.assign()
+        other=copy.deepcopy(self.get('ROLE-OWNER'))
+        other['id']='ROLE-OTHER'
+        self.r.append(other)
+        self.add_task()['owner_role']='ROLE-OTHER'
+        self.save()
+        with tempfile.TemporaryDirectory() as tmp:
+            old=Path(tmp)/'prior'
+            shutil.copytree(self.p,old)
+            for key,field,value in [('ROLE-OWNER','verification','weaker checks'),
+                                    ('AGENT-01','stop_conditions',[]),
+                                    ('ENV-01','version','changed')]:
+                with self.subTest(key=key):
+                    data=self.get(key)['data']
+                    prior=data[field]
+                    data[field]=value
+                    r=self.run_session(prior_tasks=(old,'fixtures/project.json'))
+                    self.assertEqual(r['next_candidates'],['TASK-02'])
+                    self.assertIn('task_contract_changed',self.task(r)['holds'])
+                    data[field]=prior
+
+    def test_role_only_assignment_and_unrelated_link(self):
+        task=self.get('TASK-01')
+        task['relations'].append({'kind':'assigned_to','target_id':'ROLE-OWNER'})
+        self.assertEqual(self.run_session()['next_candidates'],['TASK-01'])
+        task['relations'][-1]['target_id']='REQ-01'
+        self.assertIn('assignment_target_mismatch',self.task(self.run_session())['holds'])
+
+    def test_reviewer_cannot_rely_on_a_partially_rejected_author_list(self):
+        self.assign()
+        self.assign(aid='AGENT-03')['authority']='rejected'
+        self.add_task()['relations'].append({'kind':'verifies','target_id':'TASK-01'})
+        self.assign('TASK-02','AGENT-02')
+        self.assertIn('review_actor_unknown',self.task(self.run_session(),'TASK-02')['holds'])
+
+    def test_contradictory_assignment_after_pass_requires_review(self):
+        self.assign()
+        self.reported_pass()
+        self.assertEqual(self.task(self.run_session())['assessment'],'recorded_done')
+        self.get('AGENT-01')['authority']='rejected'
+        self.assertEqual(self.task(self.run_session())['assessment'],'review_required')
+
+    def test_direct_self_verification_is_not_separate_review(self):
+        self.assign()
+        self.get('TASK-01')['relations'].append({'kind':'verifies','target_id':'TASK-01'})
+        self.assertIn('review_actor_overlap',self.task(self.run_session())['holds'])
+
+    def test_partial_invalid_author_is_not_a_separate_actor(self):
+        self.assign()
+        self.get('TASK-01')['relations'].append({'kind':'assigned_to','target_id':'REQ-01'})
+        self.add_task()['relations'].append({'kind':'verifies','target_id':'TASK-01'})
+        self.assign('TASK-02','AGENT-02')
+        task=self.task(self.run_session(),'TASK-02')
+        self.assertIn('review_actor_unknown',task['holds'])
+        self.assertEqual(task['contract']['reviews'][0]['comparison'],'unknown')
+
+    def test_role_separation_claim_requires_distinct_role(self):
+        self.assign(level='role')
+        self.add_task()['relations']=[{'kind':'assigned_to','target_id':'AGENT-01'},
+                                     {'kind':'validates','target_id':'TASK-01'}]
+        self.assertIn('review_role_overlap',self.task(self.run_session(),'TASK-02')['holds'])
+
+    def test_internal_conflicts_block_an_otherwise_passing_contract(self):
+        self.assign()
+        self.assign(aid='AGENT-02')
+        self.add_task(dependency='TASK-01')
+        for a,b in [('AGENT-01','AGENT-02'),('AGENT-01','ENV-01'),
+                    ('AC-01','TEST-01'),('TEST-01','EVID-01')]:
+            with self.subTest(a=a,b=b):
+                links=self.get(a)['relations']
+                links.append({'kind':'conflicts_with','target_id':b})
+                self.reported_pass()
+                r=self.run_session()
+                self.assertIn('unresolved_conflict',self.task(r)['holds'])
+                self.assertIn('TASK-01',self.task(r,'TASK-02')['waiting_for'])
+                links.pop()
+
+    def test_conflicting_actors_do_not_block_solo_or_unrelated_work(self):
+        a=self.assign()
+        self.add_task()
+        b=self.assign('TASK-02',aid='AGENT-02')
+        a['relations'].append({'kind':'conflicts_with','target_id':b['id']})
+        self.assertEqual(self.run_session()['next_candidates'],['TASK-01','TASK-02'])
+
+    def test_reassigning_review_target_cannot_reuse_prior_review(self):
+        self.assign()
+        review=self.add_task()
+        self.assign('TASK-02','AGENT-02')
+        review['relations'].append({'kind':'verifies','target_id':'TASK-01'})
+        review.update(authority='delegated',authority_ref='review')
+        self.get('TASK-01')['relations'][-1]['target_id']='AGENT-02'
+        self.reported_pass()
+        review['data']['state']='done'
+        self.add_task('TASK-03',dependency='TASK-02')
+        self.save()
+        with tempfile.TemporaryDirectory() as d:
+            old=Path(d)/'old'
+            shutil.copytree(self.p,old)
+            self.get('TASK-01')['relations'][-1]['target_id']='AGENT-01'
+            m='fixtures/project.json'
+            r=self.run_session(prior_tasks=(old,m))
+            self.assertIn('task_contract_changed',self.task(r,'TASK-02')['holds'])
+            self.assertFalse(r['next_candidates'])
+            from forge_guard import compare
+            self.assertTrue(compare(old,m,self.p,m)['review_required'])
+
+    def test_obligation_cannot_disappear_from_unapproved_task(self):
+        self.assign()
+        t=self.add_task()
+        t['relations']=[{'kind':'assigned_to','target_id':'AGENT-01'},
+                        {'kind':'validates','target_id':'TASK-01'}]
+        self.save()
+        with tempfile.TemporaryDirectory() as d:
+            old=Path(d)/'old'
+            shutil.copytree(self.p,old)
+            for index in (0,1):
+                link=t['relations'].pop(index)
+                r=self.run_session(prior_tasks=(old,'fixtures/project.json'))
+                self.assertIn('task_contract_changed',self.task(r,'TASK-02')['holds'])
+                t['relations'].insert(index,link)
+
+    def test_actor_conflict_across_review_edge(self):
+        author=self.assign()
+        self.add_task()['relations'].append({'kind':'verifies','target_id':'TASK-01'})
+        reviewer=self.assign('TASK-02','AGENT-02')
+        for target_id in (author['id'],'TASK-01'):
+            reviewer['relations']=[{'kind':'conflicts_with','target_id':target_id}]
+            self.assertIn('unresolved_conflict',self.task(self.run_session(),'TASK-02')['holds'])

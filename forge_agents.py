@@ -53,8 +53,17 @@ def render(blueprint, spec):
             raise ValueError('unknown role: ' + role_id)
         names.add(name)
         desc = text_field(a['description'])
-        instructions = text_field(a['instructions']) + '\n\n' + BOUNDARY
         role = roles[role_id]
+        context = dict(project_id=blueprint['project_id'], role=role,
+                       owned_artifacts=[x['id'] for x in blueprint['artifacts']
+                                        if x['owner_role'] == role_id],
+                       handoffs=[x for x in blueprint['collaborations']
+                                 if role_id in (x['from_role'], x['to_role'])],
+                       governance=blueprint['governance'])
+        instructions = (text_field(a['instructions']) + '\n\n'
+                        + 'Candidate context only. Check the current task and permissions before work.\n'
+                        + json.dumps(context, ensure_ascii=False, sort_keys=True)
+                        + '\n\n' + BOUNDARY)
         data = {'name': name, 'description': desc, 'developer_instructions': instructions}
         toml = ''.join(k + ' = ' + quoted(v) + '\n' for k, v in data.items())
         if tomllib.loads(toml) != data:
