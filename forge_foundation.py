@@ -150,7 +150,9 @@ def observe_local(plan, observation, expected, directory, quality_plan, binding,
         for check in results:
             if check["state"]!="pass" or check["revision"]!=observed["input_revision"]:
                 gaps.append("local_check_unresolved:"+name+":"+check["id"])
-        if needs[name]["level"]=="enforced":
+        if claim and claim["state"] in ("used", "enforced") and not results:
+            gaps.append("claimed_use_without_local_check:"+name)
+        if needs[name]["level"]=="enforced" or (claim and claim["state"]=="enforced"):
             gaps.append("enforcement_not_observed_locally:"+name)
         rows_out.append({"id":name,"asset_hashes":{
             p:observed["input_hashes"][p] for p in mapping["assets"]},

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import io
+import os
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -9,7 +10,6 @@ import stat
 import sys
 import zipfile
 from forge_json import loads
-from forge_handoff import local_file
 from forge_preview import root, check_name, key
 
 META = "WORKSPACE.json"
@@ -114,6 +114,82 @@ def result(meta, digest):
             "host_persistence_verified": False, "semantic_review_required": True}
 
 
+def _selection(names):
+    wanted = {key(part) for name in names for part in PurePosixPath(name).parts}
+    return wanted, {}
+
+
+def _selected(base, name, selection):
+    """One directory scan per parent per observation. Check the exact spelling too."""
+    wanted, listings = selection
+    path = base
+    for part in PurePosixPath(name).parts:
+        if path not in listings:
+            children = {}
+            for child in path.iterdir():
+                normalized = key(child.name)
+                if normalized in wanted:
+                    children[normalized] = None if normalized in children else child.name
+            listings[path] = children
+        children = listings[path]
+        normalized = key(part)
+        if normalized not in children:
+            raise FileNotFoundError(name)
+        path = path / part
+        if children[normalized] != part or path.is_symlink():
+            raise ValueError("ambiguous or linked file: " + name)
+    return path
+
+
+def _verify_copy(base, data):
+    selection = _selection(data)
+    for name, expected in data.items():
+        if bounded_read(_selected(base, name, selection), MAX_FILE) != expected:
+            raise ValueError("selected content changed: " + name)
+
+
+class _NewOutputs:
+    """Rollback only our own exclusive writes on a handled failure. No recursive removal."""
+    def __init__(self):
+        self.created = {}
+
+    def __enter__(self):
+        return self
+
+    def mkdir(self, path):
+        if path not in self.created:
+            path.mkdir(mode=0o700, exist_ok=False)
+            self.created[path] = path.lstat()
+
+    def write(self, path, data):
+        with path.open("xb", buffering=0) as f:
+            try:
+                if f.write(data) != len(data):
+                    raise OSError("short write: " + str(path))
+            finally:
+                self.created[path] = os.fstat(f.fileno())
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            return
+        for path, original in reversed(self.created.items()):
+            try:
+                current = path.lstat()
+                if not os.path.samestat(original, current):
+                    exc.add_note("replacement retained: " + str(path))
+                elif stat.S_ISDIR(original.st_mode):
+                    path.rmdir()
+                elif (current.st_size, current.st_mtime_ns, current.st_ctime_ns) == (
+                        original.st_size, original.st_mtime_ns, original.st_ctime_ns):
+                    path.unlink()
+                else:
+                    exc.add_note("modified output retained: " + str(path))
+            except FileNotFoundError:
+                pass
+            except OSError as err:
+                exc.add_note("incomplete cleanup: " + str(err))
+
+
 def capture(directory, spec, output):
     names = validate(spec)
     base = root(directory)
@@ -121,9 +197,10 @@ def capture(directory, spec, output):
     if base == dest.resolve() or base in dest.resolve().parents:
         raise ValueError("snapshot must be outside target")
     data = {}
+    selection = _selection(names)
     total = 0
     for name in names:
-        b = bounded_read(local_file(base, name), MAX_FILE)
+        b = bounded_read(_selected(base, name, selection), MAX_FILE)
         total += len(b)
         if total > MAX_TOTAL:
             raise ValueError("total size limit")
@@ -134,10 +211,12 @@ def capture(directory, spec, output):
     raw = archive(meta,data)
     if len(raw) > MAX_ZIP:
         raise ValueError("archive limit")
-    with dest.open("xb") as f:
-        f.write(raw)
-    checked, _ = read_bundle(dest,sha(raw))
-    return result(checked,sha(raw))
+    digest = sha(raw)
+    with _NewOutputs() as outputs:
+        outputs.write(dest, raw)
+        checked, _ = read_bundle(dest, digest)
+        _verify_copy(root(directory), data)
+        return result(checked, digest)
 
 
 def read_bundle(path, expected):
@@ -179,15 +258,15 @@ def verify(path, expected):
 def restore(path, directory, expected):
     meta,data=read_bundle(path,expected)
     dest=Path(directory)
-    dest.mkdir(mode=0o700,exist_ok=False)
-    for name,b in sorted(data.items()):
-        p=dest / name
-        p.parent.mkdir(parents=True,exist_ok=True)
-        with p.open("xb") as f:
-            f.write(b)
-    for name,b in data.items():
-        if bounded_read(local_file(root(dest),name),MAX_FILE)!=b:
-            raise ValueError("restored content mismatch")
+    with _NewOutputs() as outputs:
+        outputs.mkdir(dest)
+        for name, payload in sorted(data.items()):
+            parent = dest
+            for part in PurePosixPath(name).parts[:-1]:
+                parent = parent / part
+                outputs.mkdir(parent)
+            outputs.write(dest / name, payload)
+        _verify_copy(root(dest), data)
     return {**result(meta,expected),"restored":True,"directory":str(dest)}
 
 
@@ -197,16 +276,10 @@ def check(directory, path, expected):
     base=root(directory)
     rows=[]
     total=0
+    selection = _selection(data)
     for name in sorted(data):
         try:
-            p=base
-            for part in PurePosixPath(name).parts:
-                matches=[x for x in p.iterdir() if key(x.name)==key(part)]
-                if not matches:
-                    raise FileNotFoundError(name)
-                if len(matches)!=1 or matches[0].name!=part or matches[0].is_symlink():
-                    raise ValueError("ambiguous or linked file")
-                p=matches[0]
+            p = _selected(base, name, selection)
             raw=bounded_read(p,MAX_FILE)
             total+=len(raw)
             if total>MAX_TOTAL:
@@ -285,6 +358,8 @@ def main():
         return 2 if r.get("content_check")=="review_required" else 0
     except (OSError,ValueError,TypeError,RecursionError,zipfile.BadZipFile) as exc:
         print("workspace blocked: "+str(exc),file=sys.stderr)
+        for note in getattr(exc, "__notes__", ()):
+            print(note, file=sys.stderr)
         return 1
 
 
