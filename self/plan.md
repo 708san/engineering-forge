@@ -14,8 +14,9 @@ R06の方法間競合・相互作用が旧統合要求から明示されなく�
 2. Git だけで再開する場合、リポジトリ直下で次の手順を使う。最初の照合に失敗した場合は別版で代用しない。
 
 ```sh
-PIN=$(python3 -c 'import json;print(json.load(open("self/forge-pin.json"))["current"]["commit"])')
-git show "$PIN:bootstrap/operational-cycle.md"
+PIN=$(python3 -B -c 'from forge_json import load; from forge_delivery import full_commit; print(full_commit(load("self/forge-pin.json")["current"]["commit"]))') &&
+test "$(git rev-parse --verify "$PIN^{commit}")" = "$PIN" &&
+git show "$PIN:bootstrap/operational-cycle.md" &&
 git show "$PIN:bootstrap/target-quality.md"
 ```
 
@@ -185,3 +186,5 @@ e59c819 から feature/role-contracts へ。R11・R17・R25 を中心に、対�
 最初の保守作業は再開時の古い保管先の検知。履歴末尾が失われたときも資産だけでは旧世代が正常に見える。案件に別途残す記録で世代と版を照合し、違っていたら接続設定を出さないようにした。実装前に追加した2試験は未対応のため失敗し、実装後は pin の13試験が成功した。既存の利用者は引数を追加しなくても従来どおり利用できる。新しい照合は管理コマンドの変更で、固定中の資料を更新する必要はない。
 
 次の保守では実際に寄せられた利用上の問題を優先する。特に別環境での再開時の手間、更新時に既存の設定が残るかを観測する。実際の利用者のホスト環境、長期利用、正式配布は未確認。
+
+別コンテキストから作業を再開し、版と次作業を特定できた。Git だけでの再開手順には、版の読込失敗時にステージ済みの資料を誤って表示できる問題があった。完全なコミット ID と実在を確かめ、正常時だけ資料を読む手順に変更した。
