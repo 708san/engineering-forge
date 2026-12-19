@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 from types import MappingProxyType
-from forge_sources import REFERENCES, PREFIX, committed_sources, resolve_commit
+from forge_sources import REFERENCES, references_for, PREFIX, committed_sources, resolve_commit
 
 MAX_FILE = 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
@@ -19,7 +19,7 @@ class Catalog:
         blobs = committed_sources(repo, self.commit)
         items = {}
         total = 0
-        for path in REFERENCES:
+        for path in references_for(self.commit):
             data = blobs[path]
             total += len(data)
             if len(data) > MAX_FILE or total > MAX_TOTAL:
@@ -31,7 +31,7 @@ class Catalog:
         })
 
     def _load_items(self, items, entrypoints):
-        if not set(CORE) <= items.keys():
+        if set(references_for(self.commit)) != items.keys():
             raise ValueError("required reference missing")
         self._items = MappingProxyType(items)
         self._package_hashes = MappingProxyType({
@@ -118,7 +118,7 @@ class PackageCatalog(Catalog):
         from forge_package_check import verified_entries
         entries, _ = verified_entries(package_path, expected_commit, expected_sha256)
         self.commit = expected_commit
-        items = {p: entries[PREFIX + "references/" + p] for p in REFERENCES}
+        items = {p: entries[PREFIX + "references/" + p] for p in references_for(self.commit)}
         if any(len(data) > MAX_FILE for data in items.values()):
             raise ValueError("reference size limit")
         self._load_items(items, {p: entries[p] for p in ("plugin.json", PREFIX + "SKILL.md")})

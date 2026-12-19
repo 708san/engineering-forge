@@ -8,7 +8,7 @@ import re
 import sys
 import zipfile
 
-from forge_sources import REFERENCES, SOURCE_FILES, PREFIX, committed_sources, resolve_commit
+from forge_sources import REFERENCES, SOURCE_FILES, PREFIX, references_for, committed_sources, resolve_commit
 
 ROOT = Path(__file__).resolve().parent
 
@@ -26,7 +26,7 @@ def build(repo, ref='HEAD'):
         raise ValueError('invalid starter skill')
     package = {'plugin.json': blobs['distribution/plugin.json'],
                PREFIX + 'SKILL.md': blobs['distribution/SKILL.md']}
-    package.update({PREFIX + 'references/' + p: blobs[p] for p in REFERENCES})
+    package.update({PREFIX + 'references/' + p: blobs[p] for p in references_for(commit)})
     provenance = {'source_commit': commit, 'source_repository': '708san/engineering-forge',
                   'sha256': {p: hashlib.sha256(data).hexdigest() for p, data in sorted(package.items())},
                   'runtime_verified': False, 'approval_verified': False}

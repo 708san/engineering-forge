@@ -21,6 +21,7 @@ COMMANDS = {
     'release-candidate': 'forge_release_candidate.py',
     'remote-plugin': 'forge_plugin.py',
     'distribution-store': 'forge_distribution_store.py',
+    'pin': 'forge_pin.py',
     'check-package': 'forge_package_check.py',
     'agents': 'forge_agents.py',
     'skills': 'forge_skills.py',

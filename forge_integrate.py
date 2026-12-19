@@ -133,7 +133,8 @@ def plan(candidate, target, prior=None):
         raise ValueError('empty candidate')
     next_prior = dict(prior)
     for e in entries:
-        if e['action'] in ('add', 'update'):
+        if (e['action'] in ('add', 'update')
+                or (e['action'] == 'unchanged' and e['path'] in prior)):
             next_prior[e['path']] = e['new_sha256']
     result = dict(version=1, base=base, candidate=str(c), target=str(t),
                   next_prior_candidate=next_prior,

@@ -149,3 +149,13 @@ class IntegrationTests(unittest.TestCase):
         (self.c / 'dir').mkdir()
         (self.c / 'dir' / 'new').write_text('new')
         self.assertEqual(plan(self.c, self.t, {'dir/old': sha(b'old')})['entries'][0]['action'], 'add')
+
+    def test_convergence_only_refreshes_managed_baseline(self):
+        (self.c / 'a').write_text('old')
+        self.assertEqual(plan(self.c, self.t)['next_prior_candidate'], {})
+        prior = {'a': sha(b'older')}
+        p = plan(self.c, self.t, prior)
+        self.assertEqual(p['next_prior_candidate'], {'a': sha(b'old')})
+        (self.c / 'a').write_text('future')
+        self.assertEqual(plan(self.c, self.t, p['next_prior_candidate'])['entries'][0]['action'], 'update')
+        self.assertEqual(plan(self.c, self.t)['entries'][0]['action'], 'conflict')

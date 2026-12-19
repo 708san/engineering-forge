@@ -10,7 +10,7 @@ import sys
 import zipfile
 
 from forge_json import loads
-from forge_sources import PREFIX, REFERENCES
+from forge_sources import PREFIX, REFERENCES, references_for
 
 MANIFEST = PREFIX + 'references/SOURCE.json'
 EXPECTED = {'plugin.json', PREFIX + 'SKILL.md',
@@ -49,6 +49,8 @@ def verified_entries(path, expected_commit, expected_sha256):
         raise ValueError('expected full commit ID required')
     if not re.fullmatch(r'[0-9a-f]{64}', expected_sha256):
         raise ValueError('expected SHA-256 required')
+    expected = {'plugin.json', PREFIX + 'SKILL.md',
+                *(PREFIX + 'references/' + p for p in references_for(expected_commit))}
     raw = read_regular(path, MAX_TOTAL, label='package')
     if digest(raw) != expected_sha256:
         raise ValueError('package SHA-256 mismatch')
@@ -56,7 +58,7 @@ def verified_entries(path, expected_commit, expected_sha256):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         items = z.infolist()
         names = [i.filename for i in items]
-        if len(names) != len(set(names)) or set(names) != EXPECTED | {MANIFEST}:
+        if len(names) != len(set(names)) or set(names) != expected | {MANIFEST}:
             raise ValueError('unexpected, duplicate or missing package path')
         if sum(i.file_size for i in items) > MAX_TOTAL:
             raise ValueError('expanded package exceeds size limit')
@@ -70,17 +72,17 @@ def verified_entries(path, expected_commit, expected_sha256):
                 or m['source_commit'] != expected_commit
                 or m['source_repository'] != '708san/engineering-forge'
                 or m['runtime_verified'] is not False or m['approval_verified'] is not False
-                or not isinstance(m['sha256'], dict) or set(m['sha256']) != EXPECTED):
+                or not isinstance(m['sha256'], dict) or set(m['sha256']) != expected):
             raise ValueError('provenance mismatch')
         entries = {}
-        for name in sorted(EXPECTED):
+        for name in sorted(expected):
             contents = z.read(name)
             contents.decode('utf-8')
             if digest(contents) != m['sha256'][name]:
                 raise ValueError('entry digest mismatch: ' + name)
             entries[name] = contents
     return entries, {'source_commit': expected_commit, 'package_sha256': expected_sha256,
-            'entry_count': len(EXPECTED), 'content_check': 'match',
+            'entry_count': len(expected), 'content_check': 'match',
             'release_authenticity_verified': False, 'runtime_verified': False,
             'installed': False, 'files_extracted': False}
 
