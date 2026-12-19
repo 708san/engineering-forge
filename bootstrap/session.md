@@ -46,3 +46,11 @@ v0.17: 明示的にrejectedと記録された基準・担当Role・Task・直接
     python -B forge.py session PROJECT_ROOT MANIFEST --prior-tasks OLD_ROOT OLD_MANIFEST --target CODE_WORKTREE
 
 prior_tasks_compared が false の場合は過去の作業契約と照合していない。--prior-tasks は作業契約専用で、保護方針・他の承認・証跡履歴まで比較する guard は別に実行する。
+
+## 相談中の要件を引き継ぐ
+
+担当者が決める例外処理など、回答がないと挙動を決められない場合、該当する Requirement の data.unresolved_reason にその理由を短く記録する。機微情報は書かない。解決した場合は空文字列。空欄だけで解決や実行許可を証明することはできない。
+
+session は作業から implements、satisfies、derives_from、governed_by で直接参照する現行要件を点検する。理由が残ると linked_requirement_unresolved を付け、contract.open_requirements に要件ID・版・理由を返す。保護された要件・制約・ユースケースに受入条件の定義がない場合も linked_acceptance_undefined とし、contract.undefined_acceptance に参照を返す。別の試験の成功で代替しない。この出力は候補選定の補助であり実行を強制的に止める機構ではない。
+
+影響する作業とその完了を待つ後続作業を保留し、無関係な調査や検証は別作業で進める。回答後は許可された変更手順で要件、受入条件、対象版と関連検査を更新する。関係を登録していない作業や自由記述の矛盾は機械的には検出できない。共通レコードを使わない場合は、同じ確認を既存の仕様と次作業で行う。

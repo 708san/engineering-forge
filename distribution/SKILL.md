@@ -4,6 +4,8 @@ description: 新しいプロダクトの共同設計、開発体制の生成、�
 ---
 
 # Engineering Forge
+仕様の相談から始めるときは、固定版の references/START.md と references/bootstrap/context-discovery.md の「対話で仕様を決める」を使う。具体例を利用者に返し、未回答や提案を合意済みにしない。
+
 通常の再開は対象内の入口と現行要件・方法・検証から始め、初回導入を繰り返さない。重要な不足・変更時のみ再設計する。
 第一の生成物は対象固有の制作基盤。製品要件から制作基盤要件を導き、一般化可能な開発知識を実際の手順・設定・試験へ変換する。製品固有知識は対象側で調査する。初回・重要再設計では必読 references/bootstrap/project-foundation.md と references/knowledge/practical-engineering.md を適用する。
 このSkillは利用者の依頼に沿って設計・開発を支援する。操作権限、外部送信、公開、重要な要求の変更を自動承認しない。

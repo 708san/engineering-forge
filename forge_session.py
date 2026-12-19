@@ -140,6 +140,8 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
         if data['blocked_reason']:
             holds.append('recorded_blocked_reason')
         requirements = []
+        open_requirements = {}
+        undefined_acceptance = set()
         required = set()
         covered = {pair(c) for c in data['acceptance']}
         # Split work must be an explicit dependency, complete on the same baseline.
@@ -152,7 +154,13 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
             target = (records[(link['target_id'], link['target_revision'])]
                       if 'target_revision' in link else active[link['target_id']])
             requirements.append({'kind': link['kind'], 'record': ref(target), 'title': target['title']})
+            if target['type'] == 'Requirement' and target['lifecycle'] == 'active':
+                reason = target['data']['unresolved_reason'].strip()
+                if reason:
+                    open_requirements[pair(target)] = {'record': ref(target), 'reason': reason}
             if target['type'] in {'Requirement', 'Constraint', 'UseCase'}:
+                if protected(target) and not target['data']['acceptance']:
+                    undefined_acceptance.add(pair(target))
                 for check in target['data']['acceptance']:
                     if protected(target) or protected(records[pair(check)]):
                         required.add(pair(check))
@@ -160,6 +168,11 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
                     pair(target) not in pinned or target['lifecycle'] != 'active'
                     or target['authority'] == 'rejected'):
                 holds.append('linked_normative_record_not_active_and_pinned')
+        # A test result cannot supply a decision the user has not made.
+        if open_requirements:
+            holds.append('linked_requirement_unresolved')
+        if undefined_acceptance:
+            holds.append('linked_acceptance_undefined')
         missing = [dict(id=k, revision=v) for k,v in sorted(required - covered)]
         if missing:
             holds.append('linked_acceptance_missing')
@@ -196,6 +209,9 @@ def session(directory, manifest_path, *, observe_git=False, target=None, prior_t
                                     'task_authority_label': task['authority'],
                                     'role_authority_label': role['authority'],
                                     'linked_records': requirements, 'completion_checks': checks,
+                                    'open_requirements': [open_requirements[k] for k in sorted(open_requirements)],
+                                    'undefined_acceptance': [dict(id=k, revision=v)
+                                                             for k,v in sorted(undefined_acceptance)],
                                     'operation_authority_verified': False}}
     if git_target is not None and clean_head(git_target) != head:
         raise ValueError('target HEAD changed during inspection')

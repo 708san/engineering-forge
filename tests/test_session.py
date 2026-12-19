@@ -412,3 +412,56 @@ class SessionTests(unittest.TestCase):
             self.assertFalse(r['authority_verified'])
             with self.assertRaises(ValueError):
                 session(self.p, m, prior_tasks=(self.p,m))
+
+    def test_unresolved_requirement_must_survive_handoff(self):
+        reason = 'Who confirms a change before it takes effect?'
+        self.get('REQ-01')['data']['unresolved_reason'] = reason
+        for kind in ('implements', 'satisfies', 'derives_from', 'governed_by'):
+            for explicit in (True, False):
+                with self.subTest(kind=kind, explicit=explicit):
+                    link = {'kind':kind, 'target_id':'REQ-01'}
+                    if explicit:
+                        link['target_revision'] = 1
+                    self.get('TASK-01')['relations'] = [link]
+                    report = self.run_session()
+                    task = self.task(report)
+                    self.assertEqual(report['next_candidates'], [])
+                    self.assertEqual(task['assessment'], 'review_required')
+                    self.assertIn('linked_requirement_unresolved', task['holds'])
+                    self.assertEqual(task['contract']['open_requirements'], [
+                        {'record':{'id':'REQ-01', 'revision':1}, 'reason':reason}])
+
+    def test_passing_checks_do_not_answer_a_user_decision(self):
+        self.get('REQ-01')['data']['unresolved_reason'] = 'Waiting for the user.'
+        self.reported_pass()
+        self.add_task(dependency='TASK-01')
+        self.add_task(id='TASK-03')
+        report = self.run_session()
+        self.assertEqual(self.task(report)['assessment'], 'review_required')
+        self.assertEqual(self.task(report,'TASK-02')['waiting_for'], ['TASK-01'])
+        self.assertEqual(report['next_candidates'], ['TASK-03'])
+        self.assertFalse(report['authority_verified'])
+        self.get('REQ-01')['data']['unresolved_reason'] = ''
+        stale = self.run_session()
+        self.assertEqual(self.task(stale)['assessment'], 'review_required')
+        self.assertEqual(self.task(stale)['contract']['open_requirements'], [])
+        self.reported_pass()
+        self.assertEqual(self.task(self.run_session())['assessment'], 'recorded_done')
+
+    def test_repeated_link_has_one_question_and_blank_reason_is_clear(self):
+        self.get('REQ-01')['data']['unresolved_reason'] = '  owner pending  '
+        self.get('TASK-01')['relations'].append({'kind':'satisfies','target_id':'REQ-01'})
+        task = self.task(self.run_session())
+        self.assertEqual(task['holds'].count('linked_requirement_unresolved'), 1)
+        self.assertEqual(len(task['contract']['open_requirements']), 1)
+        self.assertEqual(task['contract']['open_requirements'][0]['reason'], 'owner pending')
+        self.get('REQ-01')['data']['unresolved_reason'] = '  '
+        self.assertEqual(self.run_session()['next_candidates'], ['TASK-01'])
+
+    def test_protected_requirement_with_no_acceptance_is_not_covered(self):
+        # An unrelated passing check cannot stand in for a missing acceptance criterion.
+        self.get('REQ-01')['data']['acceptance'] = []
+        self.reported_pass()
+        task = self.task(self.run_session())
+        self.assertEqual(task['assessment'], 'review_required')
+        self.assertIn('linked_acceptance_undefined', task['holds'])
