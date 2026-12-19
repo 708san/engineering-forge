@@ -77,11 +77,21 @@ class RecoveryTests(unittest.TestCase):
 
     def test_restore_verification_failure_is_retryable(self):
         digest = self.capture()
+        # Exercise a temporary-directory alias, as on macOS (/var and /private/var).
+        alias = self.base/"alias"
+        alias.symlink_to(self.base, target_is_directory=True)
+        self.out = alias/"restored"
+        expected = (self.out/'nested/b').resolve()
         real = ws.bounded_read
+        injected = []
         def fail(p,limit):
-            return b'bad' if Path(p)==self.out/'nested/b' else real(p,limit)
+            if Path(p).resolve() == expected:
+                injected.append(expected)
+                return b'bad'
+            return real(p,limit)
         with patch.object(ws,'bounded_read',fail), self.assertRaises(ValueError):
             ws.restore(self.bundle,self.out,digest)
+        self.assertEqual(injected, [expected])
         self.assertFalse(self.out.exists())
         ws.restore(self.bundle,self.out,digest)
 
